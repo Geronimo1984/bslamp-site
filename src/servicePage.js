@@ -67,7 +67,16 @@ export function servicePageHtml(s) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="${s.shot.replace('.jpg', '.webp')}" as="image" type="image/webp" fetchpriority="high">
+  <script>
+    // кадр склада под тему: днём — дневной, в тёмной теме — вечерний (золотой час); качаем сразу, первым
+    (function () {
+      var dark = document.documentElement.dataset.theme === 'dark';
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high');
+      l.href = '${s.shot.replace('.jpg', '')}' + (dark ? '-dark' : '') + '.webp';
+      document.head.appendChild(l);
+    })();
+  </script>
   <!-- переходы между страницами сайта: плавная смена вместо белой вспышки; соседние страницы услуг
        браузер скачивает заранее при наведении (только HTML, без запуска 3D — текущая страница не тормозит) -->
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
@@ -78,7 +87,8 @@ export function servicePageHtml(s) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
 </head>
 <body class="svc-page" data-station="${s.station}">
-  <picture><source srcset="${s.shot.replace('.jpg', '.webp')}" type="image/webp"><img class="svc-shot" src="${s.shot}" alt="" aria-hidden="true" decoding="sync" fetchpriority="high"></picture>
+  <img class="svc-shot" alt="" aria-hidden="true" decoding="sync" fetchpriority="high">
+  <script>document.querySelector('.svc-shot').src = '${s.shot.replace('.jpg', '')}' + (document.documentElement.dataset.theme === 'dark' ? '-dark' : '') + '.webp';</script>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="svc-shade" aria-hidden="true"></div>
 

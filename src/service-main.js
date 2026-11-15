@@ -52,7 +52,7 @@ function warm(a) {
   const href = a?.getAttribute?.('href');
   if (!href || !/^\/[a-z0-9-]+\/$/.test(href) || warmed.has(href)) return;
   warmed.add(href);
-  for (const [url, as] of [[href, 'document'], [`/img${href.slice(0, -1)}.webp`, 'image']]) {
+  for (const [url, as] of [[href, 'document'], [`/img${href.slice(0, -1)}${theme === 'dark' ? '-dark' : ''}.webp`, 'image']]) {
     const l = document.createElement('link');
     l.rel = 'prefetch';
     l.href = url;
