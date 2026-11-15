@@ -74,17 +74,22 @@ export function initSnap({ chapterIds }) {
     const dist = Math.abs(y - from);
     if (dist < 2) return;
     animating = true;
-    document.documentElement.classList.remove('snap-touch');
+    const root = document.documentElement;
+    root.classList.remove('snap-touch');
+    // на время перелёта — без плавной прокрутки браузера: iPhone не понимает behavior: 'instant' и на каждом кадре
+    // запускал свою плавную прокрутку, а та гасила нашу — кнопки «не работали»
+    root.style.scrollBehavior = 'auto';
     const dur = Math.min(1700, 700 + dist * 0.12); // дальний перелёт чуть дольше
     const t0 = performance.now();
     const tick = (now) => {
       const p = Math.min(1, (now - t0) / dur);
-      window.scrollTo({ top: from + (y - from) * ease(p), behavior: 'instant' });
+      window.scrollTo(0, from + (y - from) * ease(p));
       if (p < 1) requestAnimationFrame(tick);
       else {
         animating = false;
         unlockAt = performance.now() + LOCK_MS;
-        if (touch) document.documentElement.classList.add('snap-touch');
+        root.style.scrollBehavior = '';
+        if (touch) root.classList.add('snap-touch');
       }
     };
     requestAnimationFrame(tick);

@@ -472,7 +472,10 @@ function initBoot() {
 const hideBoot = initBoot();
 
 initScene().then(async () => {
-  window.scrollTo({ top: 0, behavior: 'instant' }); // старт всегда с первого экрана (см. index.html)
+  // старт всегда с первого экрана (см. index.html); без 'instant' — его понимают не все браузеры
+  document.documentElement.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  document.documentElement.style.scrollBehavior = '';
   if (!scene) hideBoot();
   else scene.ready.then(hideBoot);
   applyTheme(theme, false);
