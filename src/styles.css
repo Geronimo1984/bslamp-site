@@ -956,3 +956,8 @@ body.has3d .glass { backdrop-filter: none; -webkit-backdrop-filter: none; backgr
   .hero-text .kicker, .hero-text h1, .hero-text .lead { text-shadow: 0 0 2px rgba(243, 239, 230, 0.9), 0 0 12px rgba(243, 239, 230, 0.85); }
   :root[data-theme="dark"] .hero-text .kicker, :root[data-theme="dark"] .hero-text h1, :root[data-theme="dark"] .hero-text .lead { text-shadow: 0 0 2px rgba(27, 27, 30, 0.9), 0 0 12px rgba(27, 27, 30, 0.85); }
 }
+
+/* фокус с клавиатуры: заметное жёлтое кольцо у всех ссылок, кнопок и полей (мышью не появляется) */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--yellow); outline-offset: 3px; border-radius: 6px;
+}

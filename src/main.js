@@ -54,6 +54,7 @@ function render() {
     const y = scrollY;
     document.documentElement.classList.remove('menu-open');
     render();
+    live?.setLang(lang); // надписи на табло склада — тоже на новом языке
     scrollTo(0, y);
   }));
 

@@ -14,7 +14,7 @@ const MONO = '"JetBrains Mono", Menlo, monospace';
 
 export function initLive(scene3d, { lang, reduced }) {
   const { THREE, scene } = scene3d;
-  const ru = lang === 'ru';
+  let ru = lang === 'ru'; // меняется при переключении языка — табло перерисовываются (setLang)
 
   // холст → текстура; draw вызывается заново при каждом обновлении табло
   function board(w, h, draw) {
@@ -244,7 +244,8 @@ export function initLive(scene3d, { lang, reduced }) {
   const orderBoard = plate(orderB.tex, 2.0, 0.5);
   hang(orderBoard, [2.33, 4.85, -8.23], 5); // над стеллажом (верх 4,4 м), в 1,7 м от пути камеры
   let flashAt = -1;
-  document.addEventListener('order:posted', () => { orderB.redraw(true); flashAt = performance.now(); });
+  let orderPosted = false;
+  document.addEventListener('order:posted', () => { orderPosted = true; orderB.redraw(true); flashAt = performance.now(); });
 
   // ---------- передний план: подвесные лампы у самого пути камеры ----------
   // ставятся между кадрами локаций, в 1,3 м сбоку от пути и выше глаз — проплывают у края кадра и дают глубину
@@ -323,5 +324,13 @@ export function initLive(scene3d, { lang, reduced }) {
   // глава «Этапы» сама ведёт табло: n — сколько этапов пройдено
   let shipManual = false;
   function setShip(n) { shipManual = true; shipTo(n); }
-  return { setSection, focusSlot, scan, setShip };
+  // переключение языка: надписи на табло — на новом языке
+  function setLang(next) {
+    ru = next === 'ru';
+    tick.redraw();
+    ship.redraw(shipN);
+    status.redraw();
+    orderB.redraw(orderPosted);
+  }
+  return { setSection, focusSlot, scan, setShip, setLang };
 }

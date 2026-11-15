@@ -23,13 +23,22 @@
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   </script>
-  <!-- модели склада начинают качаться сразу, ещё до скриптов -->
-  <link rel="preload" href="/models/box.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/forklift.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/pallet.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/tsd.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/truck.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/server.glb" as="fetch" crossorigin>
+  <script>
+    // модели склада начинают качаться сразу, ещё до скриптов — но только если 3D будет показан
+    // (есть WebGL и не включено «уменьшить движение»): иначе 3,4 МБ на мобильном интернете впустую
+    (function () {
+      try {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var c = document.createElement('canvas');
+        if (!(c.getContext('webgl2') || c.getContext('webgl'))) return;
+        ['box', 'forklift', 'pallet', 'tsd', 'truck', 'server'].forEach(function (n) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = '/models/' + n + '.glb';
+          document.head.appendChild(l);
+        });
+      } catch (e) {}
+    })();
+  </script>
   <style>
     /* Заставка «возникла идея»: лампочка вылетает снизу, мигает, загорается — свет заливает экран и открывает сайт.
        Стили прямо здесь: видны сразу, до загрузки скриптов */

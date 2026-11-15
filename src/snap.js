@@ -60,6 +60,13 @@ export function initSnap({ chapterIds }) {
   }
   if (touch) {
     document.documentElement.classList.add('snap-touch');
+    // пока заполняют форму (открыта клавиатура) — без прилипания, иначе страницу утаскивает от поля ввода
+    const isField = (el) => el?.matches?.('input, textarea, select');
+    document.addEventListener('focusin', (e) => { if (isField(e.target)) document.documentElement.classList.remove('snap-touch'); });
+    document.addEventListener('focusout', (e) => {
+      if (!isField(e.target)) return;
+      setTimeout(() => { if (!isField(document.activeElement) && !animating) document.documentElement.classList.add('snap-touch'); }, 300);
+    });
     buildMarks();
     let t = null;
     const later = () => { clearTimeout(t); t = setTimeout(buildMarks, 300); };
