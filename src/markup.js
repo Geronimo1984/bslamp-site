@@ -100,7 +100,7 @@ export function appMarkup(t, lang, { number, today }) {
     <section id="hero" class="hero">
       <div class="hero-text">
         <p class="kicker">${t.hero.kicker}</p>
-        <h1>${t.hero.title.map((l, i) => `<span class="line"><span${i === 1 ? ' class="mark"' : ''}>${l}</span></span>`).join('')}</h1>
+        <h1>${t.hero.title.map((l, i) => `<span class="line"><span${i === 1 ? ' class="mark"' : ''}>${l}</span></span>`).join(' ')}</h1>
         <p class="lead">${t.hero.lead}</p>
         <div class="cta">
           <a class="btn btn-y" href="#order">${t.hero.cta}</a>
@@ -118,7 +118,7 @@ export function appMarkup(t, lang, { number, today }) {
 
     <section id="services" class="sec">
       <div class="sec-head reveal">
-        <div><p class="kicker">${t.services.kicker}</p><h2>${t.services.title}</h2></div>
+        <div><p class="kicker">${t.services.kicker}</p><h2>${t.services.heading ?? t.services.title}</h2></div>
         <div class="rate"><strong>${t.services.rate}</strong><span>${t.services.rateNote}</span></div>
       </div>
       <ol class="svc-list">
@@ -141,7 +141,7 @@ export function appMarkup(t, lang, { number, today }) {
     ${PAUSE('tsd', t.pauses.tsd)}
 
     <section id="cases" class="sec">
-      <div class="sec-head reveal"><div><p class="kicker">${t.cases.kicker}</p><h2>${t.cases.title}</h2></div></div>
+      <div class="sec-head reveal"><div><p class="kicker">${t.cases.kicker}</p><h2>${t.cases.heading ?? t.cases.title}</h2></div></div>
       <div class="journal reveal">
         <div class="journal-list" role="tablist" aria-label="${esc(t.cases.labels.journal)}">
           <div class="journal-head" aria-hidden="true"><span>${t.cases.labels.num}</span><span>${t.cases.labels.name}</span></div>
@@ -158,7 +158,7 @@ export function appMarkup(t, lang, { number, today }) {
     ${PAUSE('truck', t.pauses.truck)}
 
     <section id="process" class="sec">
-      <div class="sec-head reveal"><div><p class="kicker">${t.process.kicker}</p><h2>${t.process.title}</h2></div></div>
+      <div class="sec-head reveal"><div><p class="kicker">${t.process.kicker}</p><h2>${t.process.heading ?? t.process.title}</h2></div></div>
       <div class="console reveal">
         <div class="console-title"><span></span><span></span><span></span><em>${t.process.console}</em></div>
         <pre class="console-query" id="console-query" data-text="${esc(t.process.query.map(([k, v]) => `${k} ${v}`).join('\n'))}">${esc(t.process.query.map(([k, v]) => `${k} ${v}`).join('\n'))}</pre>
