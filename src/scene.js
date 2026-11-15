@@ -102,6 +102,7 @@ export function createScene(canvas, { mobile }) {
   const frameHooks = [];
   const resizeHooks = [];
   const mouse = new THREE.Vector2();
+  const mouseTarget = new THREE.Vector2();
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
 
@@ -119,7 +120,8 @@ export function createScene(canvas, { mobile }) {
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return; // на телефоне камерой двигает наклон, а не касание
-    mouse.set(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
+    // мышь задаёт цель, камера доезжает до неё плавно (раньше — рывком, при быстром движении «отскакивала»)
+    mouseTarget.set(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
   });
 
   // Телефон: наклон двигает камеру, как будто склад снимают с рук. Нулевое положение — то, как держат телефон
@@ -179,7 +181,7 @@ export function createScene(canvas, { mobile }) {
     requestAnimationFrame(frame);
     const settled = Math.abs(target - current) < 1e-4 && Math.abs(dollyTarget - dolly) < 1e-3
       && lookOff.distanceToSquared(lookOffTarget) < 1e-6 && camOff.distanceToSquared(camOffTarget) < 1e-6
-      && now - lastInput > 400;
+      && now - lastInput > 400 && (tiltOn || mouse.distanceToSquared(mouseTarget) < 1e-5);
     if (settled && (skip = !skip)) { frames++; return; }
     const t = clock.getElapsedTime();
     current += (target - current) * 0.06;
@@ -213,6 +215,7 @@ export function createScene(canvas, { mobile }) {
       mouse.y += Math.sin(t * 1.7 + 1) * 0.003;
       if (Math.abs(mouse.x + mouse.y - before) > 0.002) lastInput = now;
     }
+    else mouse.lerp(mouseTarget, 0.045);
     camPos.x += mouse.x * 0.6;
     camPos.y -= mouse.y * 0.35;
     camera.position.copy(camPos);
