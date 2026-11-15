@@ -86,7 +86,7 @@ export function servicePageHtml(s) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
 </head>
-<body class="svc-page" data-station="${s.station}">
+<body class="svc-page${s.fx === '3d' ? ' fx3d' : ''}" data-station="${s.station}">
   <img class="svc-shot" alt="" aria-hidden="true" decoding="sync" fetchpriority="high">
   <script>document.querySelector('.svc-shot').src = '${s.shot.replace('.jpg', '')}' + (document.documentElement.dataset.theme === 'dark' ? '-dark' : '') + '.webp';</script>
   <canvas id="scene" aria-hidden="true"></canvas>

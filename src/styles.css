@@ -1039,10 +1039,40 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-vis
 .svc-others a:hover { border-color: var(--yellow); }
 .svc-others a span { color: var(--red); }
 
-/* плавная смена страниц сайта (поддерживают Chrome и Safari 18.2+; где нет — обычный переход) */
-@view-transition { navigation: auto; }
-/* по очереди, без наложения двух страниц (иначе два склада и два текста видны одновременно) */
-::view-transition-old(root) { animation: vt-out 0.15s ease both; }
-::view-transition-new(root) { animation: vt-in 0.25s ease 0.12s both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; } }
+/* смена страницы услуги без перезагрузки: текст уходит вверх, камера летит, новый текст поднимается снизу */
+.svc-page main { transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.svc-page main.svc-leave { opacity: 0; transform: translateY(-24px); transition-duration: 0.2s; }
+.svc-page main.svc-enter { opacity: 0; transform: translateY(28px); transition: none; }
+
+/* ===================== объёмные плашки (прототип: страница с .fx3d) ===================== */
+.plates-on .svc-card, .plates-on .svc-final {
+  position: relative; transform-style: preserve-3d; will-change: transform, opacity;
+  /* толщина таблички: слои кромки снизу + тень на «полу», жёлтая полоса — как у табло на складе */
+  box-shadow:
+    0 1px 0 #e7e1d3, 0 2px 0 #dfd8c8, 0 3px 0 #d8d0be, 0 4px 0 #d0c8b5, 0 5px 0 #c9c0ac, 0 6px 0 #c1b8a2,
+    0 7px 0 var(--yellow), 0 30px 60px -24px rgba(31, 29, 25, 0.45);
+}
+:root[data-theme="dark"] .plates-on .svc-card {
+  box-shadow: 0 1px 0 #3a3a40, 0 2px 0 #36363b, 0 3px 0 #323237, 0 4px 0 #2e2e33, 0 5px 0 #2a2a2f, 0 6px 0 #26262b,
+    0 7px 0 var(--yellow), 0 30px 60px -24px rgba(0, 0, 0, 0.7);
+}
+.plates-on .svc-final { box-shadow: 0 1px 0 #2c2a26, 0 2px 0 #262420, 0 3px 0 #201f1b, 0 4px 0 #1b1a17, 0 5px 0 #161512, 0 6px 0 #11100e, 0 7px 0 var(--yellow), 0 34px 70px -26px rgba(0, 0, 0, 0.6); }
+/* слои на разной глубине: заголовок «висит» над плашкой, пункты — чуть выше её поверхности */
+.plates-on .svc-card > h2, .plates-on .svc-final > h2 { transform: translateZ(22px); }
+.plates-on .svc-points li, .plates-on .svc-steps li, .plates-on .svc-faq details, .plates-on .svc-others li { transform: translateZ(10px); }
+.plates-on .svc-case .w1c { transform: translateZ(16px); }
+.plates-on .svc-final .cta { transform: translateZ(18px); }
+/* блик от «лампы» под курсором */
+.plates-on .svc-card::before, .plates-on .svc-final::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 246, 210, 0.45), rgba(255, 246, 210, 0) 60%);
+  transform: translateZ(1px);
+}
+.plates-on .lit::before { opacity: 1; }
+/* заголовок первого экрана — объёмные буквы, как вывеска */
+.fx3d .svc-hero h1 {
+  text-shadow: 1px 1px 0 #d9d2c2, 2px 2px 0 #cfc7b5, 3px 3px 0 #c5bca8, 4px 4px 0 #bbb19c, 5px 5px 0 #b1a790, 8px 12px 24px rgba(31, 29, 25, 0.35);
+}
+:root[data-theme="dark"] .fx3d .svc-hero h1 {
+  text-shadow: 1px 1px 0 #3c3a36, 2px 2px 0 #34322f, 3px 3px 0 #2c2b28, 4px 4px 0 #252421, 5px 5px 0 #1e1d1b, 8px 12px 24px rgba(0, 0, 0, 0.6);
+}

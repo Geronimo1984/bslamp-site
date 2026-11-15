@@ -5,6 +5,7 @@
 export const SERVICES = [
   {
     slug: 'tsd-1c',
+    fx: '3d', // прототип: объёмные плашки (если понравится — включим на всех страницах)
     station: 2,
     shot: '/img/tsd-1c.jpg',
     title: 'ТСД для 1С: внедрение Клеверенс Mobile SMARTS на складе — BSLamp',

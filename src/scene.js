@@ -86,6 +86,7 @@ export function createScene(canvas, { mobile }) {
   let bloomAllowed = !mobile;
 
   let target = 0;
+  let fly = null; // перелёт между локациями на страницах услуг (flyTo)
   // наезд камеры, пока читают раздел: метры вдоль взгляда (0 — кадр как выставлен в редакторе)
   let dollyTarget = 0;
   let dolly = 0;
@@ -179,12 +180,20 @@ export function createScene(canvas, { mobile }) {
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
-    const settled = Math.abs(target - current) < 1e-4 && Math.abs(dollyTarget - dolly) < 1e-3
+    const settled = !fly && Math.abs(target - current) < 1e-4 && Math.abs(dollyTarget - dolly) < 1e-3
       && lookOff.distanceToSquared(lookOffTarget) < 1e-6 && camOff.distanceToSquared(camOffTarget) < 1e-6
       && now - lastInput > 400 && (tiltOn || mouse.distanceToSquared(mouseTarget) < 1e-5);
     if (settled && (skip = !skip)) { frames++; return; }
     const t = clock.getElapsedTime();
-    current += (target - current) * 0.06;
+    if (fly) {
+      // плавный перелёт по пути камеры: мягкий старт и мягкая посадка (без рывка экспоненты)
+      const k = Math.min(1, (now - fly.t0) / fly.dur);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      current = fly.from + (fly.to - fly.from) * e;
+      if (k >= 1) { current = target = fly.to; fly = null; }
+    } else {
+      current += (target - current) * 0.06;
+    }
 
     const u = THREE.MathUtils.clamp(current, 0, 1);
     const k = u * (KEYS.length - 1);
@@ -302,7 +311,9 @@ export function createScene(canvas, { mobile }) {
     stations: KEYS.length,
     keys: KEYS, // кадры локаций (pos/look/fov) — чтобы табло в «живом складе» смотрели в кадр
     setProgress(p) { target = p; },
-    jumpTo(p) { target = p; current = p; }, // сразу в кадр, без перелёта (страницы услуг: живая сцена совпадает с кадром-картинкой)
+    jumpTo(p) { target = p; current = p; fly = null; }, // сразу в кадр, без перелёта (страницы услуг: живая сцена совпадает с кадром-картинкой)
+    // перелёт к локации за заданное время (дальние — дольше), по тому же пути, что и на главной
+    flyTo(p, dur = 900 + Math.abs(p - current) * 2600) { target = p; fly = { from: current, to: p, t0: performance.now(), dur }; },
     setDolly(d) { dollyTarget = d; },
     setLookOffset(x, y, z) { lookOffTarget.set(x, y, z); },
     setCamOffset(x, y, z) { camOffTarget.set(x, y, z); },
