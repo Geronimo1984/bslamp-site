@@ -57,7 +57,7 @@ export function createScene(canvas, { mobile }) {
   const stationFov = KEYS.map((s) => (s.fov ?? BASE_FOV) * fovScale);
   const camera = new THREE.PerspectiveCamera(stationFov[0], 1, 0.1, 120);
   // Разработка: сцена доступна редактору ракурсов (tools/scene-constructor/editor.js)
-  if (import.meta.env.DEV) window.__room = { scene, camera, THREE, stations: KEYS, path: STATIONS };
+  if (import.meta.env.DEV) window.__room = { scene, camera, THREE, stations: KEYS, path: STATIONS, renderer }; // renderer — для снимков кадров страниц услуг
 
   addLights(scene);
   addFloor(scene);
