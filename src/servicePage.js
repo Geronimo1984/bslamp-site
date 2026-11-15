@@ -4,6 +4,7 @@
 import { esc } from './markup.js';
 import { bslHtml } from './bsl.js';
 import { TEXT, CONTACTS, RATE_FROM, BRAND } from './content.js';
+import { SERVICES } from './services.js';
 
 const SITE = 'https://bslamp.ru';
 
@@ -44,7 +45,8 @@ export function servicePageHtml(s) {
   const t = TEXT.ru;
   const caseItem = t.cases.items.find((c) => c.title === s.caseRef);
   const L = t.cases.labels;
-  const others = []; // ссылки на соседние страницы услуг появятся, когда их будет больше одной
+  // перелинковка: остальные услуги — внизу страницы (людям удобно, поисковикам понятна структура сайта)
+  const others = SERVICES.filter((o) => o.slug !== s.slug);
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -93,7 +95,7 @@ export function servicePageHtml(s) {
       <p class="lead">${esc(s.lead)}</p>
       <div class="cta">
         <a class="btn btn-y" href="/#order">${t.hero.cta}</a>
-        <a class="btn btn-ghost" href="#svc-case">${t.hero.cta2}</a>
+        <a class="btn btn-ghost" href="${caseItem ? '#svc-case' : '/#cases'}">${t.hero.cta2}</a>
       </div>
       <p class="svc-rate"><b>${esc(t.services.rate)}</b> · удалённо по всей России</p>
     </section>
@@ -141,7 +143,10 @@ export function servicePageHtml(s) {
           <a class="btn btn-ghost" href="https://t.me/${CONTACTS.telegram}" target="_blank" rel="noopener">Telegram @${CONTACTS.telegram}</a>
         </div>
       </section>
-      ${others.join('')}
+      <nav class="svc-card svc-others" aria-label="Другие услуги">
+        <h2>Другие услуги</h2>
+        <ul>${others.map((o) => `<li><a href="/${o.slug}/">${esc(o.crumb)}<span aria-hidden="true">→</span></a></li>`).join('')}</ul>
+      </nav>
     </div>
   </main>
 
