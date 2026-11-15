@@ -1039,3 +1039,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-vis
 .svc-others a { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-m); background: var(--solid); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
 .svc-others a:hover { border-color: var(--yellow); }
 .svc-others a span { color: var(--red); }
+
+/* плавная смена страниц сайта (поддерживают Chrome и Safari 18.2+; где нет — обычный переход) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }

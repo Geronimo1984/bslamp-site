@@ -18,7 +18,10 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/img/soprovozhdenie-1c.jpg" as="image">
+  <link rel="preload" href="/img/soprovozhdenie-1c.webp" as="image" type="image/webp" fetchpriority="high">
+  <!-- переходы между страницами сайта: плавная смена вместо белой вспышки; соседние страницы услуг
+       браузер скачивает заранее при наведении (только HTML, без запуска 3D — текущая страница не тормозит) -->
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
   <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Сопровождение","description":"Абонентское сопровождение 1С: исправление ошибок, мелкие доработки, обновления и консультации. УТ 11, КА, ERP 2.5. Удалённо по всей России, от 2 500 ₽/час.","url":"https://bslamp.ru/soprovozhdenie-1c/","image":"https://bslamp.ru/img/soprovozhdenie-1c.jpg","areaServed":{"@type":"Country","name":"Россия"},"provider":{"@type":"ProfessionalService","name":"BSLamp","url":"https://bslamp.ru/","telephone":"+7-995-079-37-64"},"offers":{"@type":"Offer","priceCurrency":"RUB","price":"2500","description":"от 2500 ₽/час"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Как быстро реагируете?","acceptedAnswer":{"@type":"Answer","text":"Срочные проблемы, из-за которых стоит работа, берём в первую очередь. Сроки по остальным задачам согласуем при старте."}},{"@type":"Question","name":"Нужно ли подписываться на месяц?","acceptedAnswer":{"@type":"Answer","text":"Нет, можно работать по факту выполненных задач. Пакет часов в месяц — по желанию."}},{"@type":"Question","name":"Возьмёте базу, которую дорабатывали другие?","acceptedAnswer":{"@type":"Answer","text":"Да. Сначала разберёмся в доработках, затем будем поддерживать и при необходимости приводить в порядок."}},{"@type":"Question","name":"Работаете удалённо?","acceptedAnswer":{"@type":"Answer","text":"Да, сопровождение полностью удалённое."}}]}</script>
@@ -28,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
 </head>
 <body class="svc-page" data-station="4">
-  <img class="svc-shot" src="/img/soprovozhdenie-1c.jpg" alt="" aria-hidden="true">
+  <picture><source srcset="/img/soprovozhdenie-1c.webp" type="image/webp"><img class="svc-shot" src="/img/soprovozhdenie-1c.jpg" alt="" aria-hidden="true" decoding="sync" fetchpriority="high"></picture>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="svc-shade" aria-hidden="true"></div>
 

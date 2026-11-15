@@ -44,3 +44,21 @@ if (canRun3D()) {
   if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 800 });
   else setTimeout(go, 300);
 }
+
+// Safari и другие без speculation rules: при наведении/касании ссылки на другую страницу услуги
+// заранее скачиваем её HTML и кадр — переход открывается почти мгновенно
+const warmed = new Set();
+function warm(a) {
+  const href = a?.getAttribute?.('href');
+  if (!href || !/^\/[a-z0-9-]+\/$/.test(href) || warmed.has(href)) return;
+  warmed.add(href);
+  for (const [url, as] of [[href, 'document'], [`/img${href.slice(0, -1)}.webp`, 'image']]) {
+    const l = document.createElement('link');
+    l.rel = 'prefetch';
+    l.href = url;
+    l.as = as;
+    document.head.append(l);
+  }
+}
+addEventListener('pointerover', (e) => warm(e.target.closest?.('a')), { passive: true });
+addEventListener('touchstart', (e) => warm(e.target.closest?.('a')), { passive: true });
