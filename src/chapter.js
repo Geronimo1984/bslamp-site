@@ -85,7 +85,8 @@ function servicesChapter(t, live) {
     <p class="ch-num"><b>${pad(k + 1)}</b><span>/ ${pad(n)}</span></p>
     <h3 class="ch-title">${esc(m.title)}</h3>
     <p class="ch-text">${esc(m.text)}</p>
-    ${s.codes?.[k] ? `<pre class="w1c-code bsl">${bslHtml(s.codes[k])}</pre>` : ''}`);
+    ${s.codes?.[k] ? `<pre class="w1c-code bsl">${bslHtml(s.codes[k])}</pre>` : ''}
+    ${m.page ? `<a class="ch-more" href="${m.page}">${ru ? 'Подробнее об услуге' : 'More about this service'} →</a>` : ''}`);
   steps.push(`
     <p class="ch-num"><b>+</b></p>
     <h3 class="ch-title">${esc(s.alsoTitle)}</h3>

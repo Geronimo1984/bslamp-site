@@ -127,7 +127,7 @@ export function appMarkup(t, lang, { number, today }) {
             <span class="svc-num">${String(i + 1).padStart(2, '0')}</span>
             <span class="svc-ico">${icon(s.icon)}</span>
             <h3>${s.title}</h3>
-            <div class="svc-more"><p>${s.text}</p></div>
+            <div class="svc-more"><p>${s.text}${s.page ? ` <a class="svc-link" href="${s.page}">${lang === 'ru' ? 'Подробнее' : 'More'} →</a>` : ''}</p></div>
           </li>`).join('')}
       </ol>
       <div class="also-block reveal">

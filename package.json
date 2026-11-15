@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node prerender.mjs",
+    "build": "node pages.mjs && vite build && node prerender.mjs",
     "preview": "vite preview",
-    "deploy": "npm run build && node deploy.mjs"
+    "deploy": "npm run build && node deploy.mjs",
+    "pages": "node pages.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5",
