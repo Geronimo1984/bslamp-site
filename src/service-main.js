@@ -23,7 +23,9 @@ async function start3D() {
   const { createScene } = await import('./scene.js');
   const scene = createScene(canvas, { mobile });
   scene.setTheme(theme);
-  scene.setProgress(station / (scene.stations - 1)); // камера летит от входа к локации услуги
+  // камера сразу в кадре услуги — ровно как на картинке-заглушке: при смене картинки на живую сцену
+  // ничего не «двоится» (перелёт от входа давал два разных силуэта склада одновременно)
+  scene.jumpTo(station / (scene.stations - 1));
   const { initLive } = await import('./live.js');
   const live = initLive(scene, { lang: 'ru', reduced });
   const ids = ['hero', 'services', 'cases', 'process', 'about', 'order'];
@@ -32,7 +34,8 @@ async function start3D() {
   if (station === 1) live.focusSlot(6); // стеллаж: все таблички горят
   if (station === 3) live.setShip(6);
   await scene.ready;
-  document.body.classList.add('svc-3d'); // живая сцена плавно проявляется поверх кадра-картинки
+  document.body.classList.add('svc-3d'); // живая сцена проявляется поверх такого же кадра-картинки
+  setTimeout(() => document.querySelector('.svc-shot')?.remove(), 1000); // картинка больше не нужна
 }
 
 if (canRun3D()) {

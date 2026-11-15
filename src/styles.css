@@ -966,8 +966,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-vis
    Склад виден всегда (кадр-картинка, поверх — живая 3D-сцена), текст — на плотных карточках в колонке */
 .svc-page { background: var(--bg); }
 .svc-shot, .svc-page #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 0; }
-.svc-page #scene { opacity: 0; transition: opacity 1.2s ease; }
+/* смена картинки на живую сцену без «двойного» склада: картинка сначала гаснет, затем проявляется сцена
+   (на телефоне кадр сцены уже, чем у картинки, — одновременное наложение давало два силуэта) */
+.svc-page #scene { opacity: 0; transition: opacity 0.5s ease 0.25s; }
 .svc-page.svc-3d #scene { opacity: 1; }
+.svc-shot { transition: opacity 0.25s ease; }
+.svc-page.svc-3d .svc-shot { opacity: 0; }
+:root[data-theme="dark"] .svc-shot { display: none; } /* кадр дневной — вечером сразу ждём живую вечернюю сцену */
 .svc-shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgba(243, 239, 230, 0.78) 0%, rgba(243, 239, 230, 0.55) 34%, rgba(243, 239, 230, 0) 62%); }
 :root[data-theme="dark"] .svc-shade { background: linear-gradient(90deg, rgba(27, 27, 30, 0.55) 0%, rgba(27, 27, 30, 0.35) 34%, rgba(27, 27, 30, 0) 62%); }

@@ -302,6 +302,7 @@ export function createScene(canvas, { mobile }) {
     stations: KEYS.length,
     keys: KEYS, // кадры локаций (pos/look/fov) — чтобы табло в «живом складе» смотрели в кадр
     setProgress(p) { target = p; },
+    jumpTo(p) { target = p; current = p; }, // сразу в кадр, без перелёта (страницы услуг: живая сцена совпадает с кадром-картинкой)
     setDolly(d) { dollyTarget = d; },
     setLookOffset(x, y, z) { lookOffTarget.set(x, y, z); },
     setCamOffset(x, y, z) { camOffTarget.set(x, y, z); },
