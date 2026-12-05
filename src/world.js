@@ -35,7 +35,7 @@ function codeHTML(lang) {
 // уменьшается во столько же раз — размер текста в пространстве тот же, стенд просто уже и выше.
 const MOBILE_PX = 360;
 // «О нас» длинный: шире — ниже, текст на экране крупнее
-const MOBILE_PX_BY_ID = { about: 440, order: 440 };
+const MOBILE_PX_BY_ID = { about: 440, order: 440, 'hero-code': 400 };
 
 export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile = false }) {
   const { THREE, camera } = scene3d;
@@ -70,6 +70,12 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     if (!import.meta.env.DEV) return {};
     try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}'); } catch { return {}; }
   };
+
+  // Телефон, «Заявка»: стенд — это свёрнутая полоса (заголовок + чуть приоткрытая форма); её и двигают в редакторе.
+  // Форма раскрывается от неё вниз. ORDER_ROLLED_PX — высота полосы с заголовком (как --rolled в styles.css)
+  const ORDER_PEEK = 0.12; // насколько приоткрыта заявка на дальнем кадре (доля высоты после заголовка)
+  const ORDER_ROLLED_PX = 98;
+  const rolledPx = (s, hPx) => (mobile && s.id === 'order' ? ORDER_ROLLED_PX + ORDER_PEEK * Math.max(0, hPx - ORDER_ROLLED_PX) : hPx);
 
   // Стенд: рама в WebGL (её двигают в редакторе — она главная) + HTML в CSS3D, который каждый кадр встаёт по раме
   function buildStand(id, content) {
@@ -112,9 +118,10 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   // Пересобирается, если высота HTML изменилась (другой шаг окна, ширина экрана, язык)
   function fitFrame(s) {
     const hPx = s.el.offsetHeight || s.cfg.px * 0.56;
+    const framePx = rolledPx(s, hPx); // у свёрнутой «Заявки» рама — только полоса
     // телефон: узкий стенд выше — не даём ему уйти в пол или в потолок (центр сдвигается по высоте, место — её)
     if (mobile) {
-      const half = (hPx * s.k * s.group.scale.x) / 2 + 0.12;
+      const half = (framePx * s.k * s.group.scale.x) / 2 + 0.12;
       s.group.position.y = Math.min(Math.max(s.group.position.y, half + 0.1), Math.max(half + 0.1, 7.7 - half));
     }
     // тросы зависят и от высоты стенда над полом, и от размера — их тоже пересчитываем, когда стенд двигают в редакторе
@@ -123,7 +130,9 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     s.key = key;
     s.hPx = hPx;
     const { cfg, group } = s;
-    const hM = (s.hM = hPx * s.k);
+    const hM = framePx * s.k; // высота рамы
+    s.hM = hPx * s.k; // высота всего стенда (раскрытого)
+    s.offY = ((hPx - framePx) / 2) * s.k; // HTML ниже рамы: верх формы — по верху полосы
     group.children.slice().forEach((c) => { group.remove(c); c.geometry.dispose(); });
     group.geometry.dispose();
     group.geometry = new THREE.BoxGeometry(cfg.width + 0.16, hM + 0.16, 0.08).translate(0, 0, -0.05);
@@ -146,6 +155,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   // HTML стенда встаёт по раме: положение, поворот, размер
   function syncStand(s) {
     s.obj.position.copy(s.group.position);
+    s.obj.position.y -= (s.offY || 0) * s.group.scale.x;
     s.obj.quaternion.copy(s.group.quaternion);
     s.obj.scale.setScalar(s.k * s.group.scale.x);
     s.cables.position.copy(s.group.position);
@@ -161,15 +171,27 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     return board;
   }
 
+  // Только телефон: окно заявки на экран не влезает, поэтому оно свёрнуто до полосы с заголовком (стиль стенда прежний)
+  // и раскрывается вниз по мере прокрутки, вслед за камерой. На компьютере — всегда раскрыто, как было.
+  // Насколько раскрыто — переменная --unroll (0…1) на стенде, движение — CSS-переход
+  function unrollFor(id, k) {
+    if (!mobile || id !== 'order') return 1;
+    // дальний кадр — чуть приоткрыто (видно начало формы: понятно, что раскрывается дальше);
+    // с каждым свайпом раскрывается дальше, на последнем — целиком
+    const n = steps.filter((st) => st.id === 'order').length;
+    return n > 1 ? ORDER_PEEK + (1 - ORDER_PEEK) * (k / (n - 1)) : 1;
+  }
+  function setUnroll(f) {
+    standOf('order')?.el.style.setProperty('--unroll', f.toFixed(3));
+  }
+
   function buildAll() {
     stands.forEach((s) => { cssScene.remove(s.obj); scene3d.scene.remove(s.group, s.cables); s.el.remove(); });
     stands = [];
     buildStand('hero', heroHTML(t));
-    // на телефоне монитор с кодом в узкий кадр «Входа» не попадает — его нет
-    if (!mobile) {
-      const code = buildStand('hero-code', codeHTML(lang));
-      typeBsl(code.el.querySelector('.bsl'), lang, reduced);
-    }
+    // монитор с кодом — и на телефоне (05.12: она хочет его и там; место на телефоне ставит сама)
+    const code = buildStand('hero-code', codeHTML(lang));
+    typeBsl(code.el.querySelector('.bsl'), lang, reduced);
     for (const id of ['services', 'cases', 'process']) {
       const ch = chapters?.[id];
       if (!ch?.win) continue;
@@ -183,7 +205,12 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     const title = document.querySelector('main #order .final-title');
     const wrap = document.querySelector('main #order .order-wrap');
     // форма и контакты — на стенде и на телефоне (расстановку и кадр «Заявки» она ставит сама)
-    if (wrap) buildStand('order', boardWith('stand-order', title?.cloneNode(true), wrap));
+    if (wrap) {
+      // копия заголовка: буквы могли попасть в копию посреди анимации появления (прозрачные) — снимаем её стили
+      const titleCopy = title?.cloneNode(true);
+      titleCopy?.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
+      buildStand('order', boardWith('stand-order', titleCopy, wrap));
+    }
     stands.forEach(syncStand);
   }
   buildAll();
@@ -228,45 +255,39 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     return { pos: pos.toArray(), look: look.toArray(), fov };
   }
   // в разработке — кадры, только что сохранённые в панели «Стенды» (ещё не перенесены в worldLayout.js)
-  // Телефоны разной ширины: её кадр ставился в окне шире телефона — если стенд не влезает по ширине экрана,
-  // камера отъезжает назад по её же направлению и чуть смещается к стенду (наименьшая поправка, ракурс её)
+  // Телефоны разной ширины: её кадр ставился в окне шире телефона. Камера остаётся ровно там, где она её поставила
+  // (сдвиг уводил камеру в стеллажи), а на узком экране только расширяется угол обзора — стенд влезает по ширине.
+  // Кадр с сохранённым aspect (ширина/высота окна редактора) — та же ширина обзора, что она видела
   const fitCam = new THREE.PerspectiveCamera();
   function fitToScreen(id, sh) {
     const s = standOf(id);
     if (!s || !sh) return sh;
-    const pos = new THREE.Vector3().fromArray(sh.pos);
-    const look = new THREE.Vector3().fromArray(sh.look);
-    const back = pos.clone().sub(look).normalize();
+    const aspect = innerWidth / innerHeight;
+    const toFov = (tanV) => Math.min(80, THREE.MathUtils.radToDeg(2 * Math.atan(tanV)));
+    const tanV0 = Math.tan(THREE.MathUtils.degToRad((sh.fov ?? 50) / 2));
+    if (sh.aspect && sh.aspect > aspect) return { ...sh, fov: toFov((tanV0 * sh.aspect) / aspect) };
     s.group.updateMatrixWorld(true); // при первом кадре сцена ещё не обновляла матрицы
-    const c = s.group.position;
     const hw = s.cfg.width / 2 + 0.08;
     const hh = s.hM / 2 + 0.08;
-    const corners = [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].map(([x, y]) => new THREE.Vector3(x, y, 0).applyMatrix4(s.group.matrixWorld));
     fitCam.fov = sh.fov ?? 50;
-    fitCam.aspect = innerWidth / innerHeight;
+    fitCam.aspect = aspect;
     fitCam.updateProjectionMatrix();
+    fitCam.position.fromArray(sh.pos);
+    fitCam.lookAt(new THREE.Vector3().fromArray(sh.look));
+    fitCam.updateMatrixWorld();
+    let edge = 0;
     const v = new THREE.Vector3();
-    for (let i = 0; i < 60; i++) {
-      fitCam.position.copy(pos);
-      fitCam.lookAt(look);
-      fitCam.updateMatrixWorld();
-      let minX = 1;
-      let maxX = -1;
-      for (const p of corners) { v.copy(p).project(fitCam); minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); }
-      if (minX >= -0.96 && maxX <= 0.96) break;
-      // стенд уехал вбок — сдвиг к нему; не влезает по ширине — назад
-      const side = new THREE.Vector3().setFromMatrixColumn(fitCam.matrixWorld, 0);
-      const shift = ((minX + maxX) / 2) * pos.distanceTo(c) * 0.25;
-      pos.addScaledVector(side, shift);
-      look.addScaledVector(side, shift);
-      if (maxX - minX > 1.92) pos.addScaledVector(back, 0.12);
+    for (const [x, y] of [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]]) {
+      v.set(x, y, 0).applyMatrix4(s.group.matrixWorld).project(fitCam);
+      edge = Math.max(edge, Math.abs(v.x));
     }
-    return { pos: pos.toArray(), look: look.toArray(), fov: sh.fov };
+    // экранная x обратно пропорциональна тангенсу угла обзора — сразу нужный угол
+    return edge > 0.96 ? { ...sh, fov: toFov((tanV0 * edge) / 0.96) } : sh;
   }
   // телефон: её телефонный кадр (MOBILE_SHOTS); пока его нет — считается сам от кадра для компьютера
   const devShot = (id) => import.meta.env.DEV && (window.__worldPreviewShots?.[id] || devLayout().shots?.[id]);
   const deskShot = (id) => SHOTS[id] || (standOf(id) ? autoShot(standOf(id)) : null);
-  const shotFor = (id) => devShot(id) || (mobile ? (MOBILE_SHOTS[id] ? (id === 'order' ? MOBILE_SHOTS[id] : fitToScreen(id, MOBILE_SHOTS[id])) /* заявка — её кадр как есть */ : mobileShot(id, deskShot(id))) : deskShot(id));
+  const shotFor = (id) => devShot(id) || (mobile ? (MOBILE_SHOTS[id] ? fitToScreen(id, MOBILE_SHOTS[id]) : mobileShot(id, deskShot(id))) : deskShot(id));
 
   // каждый кадр: стенды встают по рамам и рисуются той же камерой; стенд рядом с камерой гаснет
   const tmp = new THREE.Vector3();
@@ -286,6 +307,8 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
       s.vis = (s.vis ?? want) + (want - (s.vis ?? want)) * 0.12;
       if (Math.abs(s.vis - want) < 0.01) s.vis = want;
       s.group.visible = s.cables.visible = s.vis > 0.02;
+      // телефон: «Заявка» сворачивается — без тёмной доски позади (в редакторе доска видна — за неё таскают)
+      if (mobile && s.id === 'order' && !editCam) s.group.visible = false;
       s.group.material.opacity = s.vis;
       s.group.material.depthWrite = s.vis > 0.98;
       s.el.style.visibility = s.vis > 0.02 ? '' : 'hidden';
@@ -296,7 +319,51 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     }
     css.render(cssScene, cam);
   }
-  scene3d.onFrame((_, cam) => { if (!editCam) renderCss(cam); });
+  // Передний план «Заявки»: ТСД и коробка со штрихкодом стоят перед стендом, но HTML стенда (CSS3D) рисуется
+  // поверх всей 3D-сцены и закрывал их. У «Заявки» они дорисовываются ещё раз — во втором прозрачном холсте над стендами
+  const FRONT_LAYER = 2;
+  const front = (() => {
+    const main = scene3d.renderer;
+    if (!main) return null;
+    const canvas = document.createElement('canvas');
+    canvas.id = 'world-front';
+    layer.after(canvas);
+    const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !mobile });
+    r.setClearColor(0x000000, 0);
+    r.outputColorSpace = main.outputColorSpace;
+    r.toneMapping = main.toneMapping;
+    scene3d.onResize((w, h) => { r.setPixelRatio(main.getPixelRatio()); r.setSize(w, h); });
+    // предметы переднего плана и свет — в отдельный слой (модель ТСД подгружается позже — метим повторно)
+    const tag = () => {
+      const sc = scene3d.scene;
+      [scene3d.tsd, sc.getObjectByName('Коробка со штрихкодом'), sc.getObjectByName('Подставка под коробку')]
+        .forEach((o) => o?.traverse((c) => c.layers.enable(FRONT_LAYER)));
+      sc.traverse((o) => { if (o.isLight) o.layers.enable(FRONT_LAYER); });
+    };
+    let shown = false;
+    return {
+      render(cam, on) {
+        if (on !== shown) { shown = on; canvas.style.display = on ? '' : 'none'; }
+        if (!on) return;
+        if (frameNo % 60 === 1) tag();
+        const sc = scene3d.scene;
+        const bg = sc.background;
+        const mask = cam.layers.mask;
+        sc.background = null;
+        cam.layers.set(FRONT_LAYER);
+        r.toneMappingExposure = main.toneMappingExposure;
+        r.render(sc, cam);
+        cam.layers.mask = mask;
+        sc.background = bg;
+      },
+    };
+  })();
+  scene3d.onFrame((_, cam) => {
+    if (editCam) return;
+    renderCss(cam);
+    // телефон, дальний кадр «Заявки»; вблизи формы (прокрутка) не рисуем — коробка закрывала бы контакты
+    front?.render(cam, mobile && curId === 'order' && steps[index]?.k === 0); // только телефон: на компьютере ТСД закрыл бы контакты
+  });
 
   // ---------- шаги: пункты на стенде, затем следующий стенд ----------
   const steps = [];
@@ -315,9 +382,9 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     const h = (s.hM + 0.16) * sc;
     const dist = (w / 2 / (tanV * aspect)) * 1.06; // форма во всю ширину, чуть с запасом
     const half = dist * tanV; // полвысоты кадра у стенда, м
-    const c = s.group.position;
-    const firstY = c.y + h / 2 - half * 0.82; // верх стенда — под шапкой сайта
-    const lastY = c.y - h / 2 + half * 0.85; // низ стенда — у нижнего края экрана
+    const cy = s.group.position.y - (s.offY || 0) * sc; // центр раскрытой формы
+    const firstY = cy + h / 2 - half * 0.82; // верх стенда — под шапкой сайта
+    const lastY = Math.max(cy - h / 2 + half * 0.85, 1.2); // низ стенда — у нижнего края экрана; камера не ниже 1.2 м
     const n = lastY < firstY ? Math.ceil((firstY - lastY) / (half * 1.1)) : 0;
     // смотрим с её стороны, но ровно, без наклона — текст формы не искажается
     const dir = new THREE.Vector3().fromArray(base.pos).sub(new THREE.Vector3().fromArray(base.look));
@@ -355,6 +422,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     index = Math.max(0, Math.min(steps.length - 1, i));
     const { id, k } = steps[index];
     chapters?.[id]?.show(k);
+    setUnroll(unrollFor(id, k));
     if (id !== curId) {
       curId = id;
       const sh = mobile && id === 'order' ? orderShot(k) : shotFor(id);
@@ -371,7 +439,12 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     dots().forEach((d, n) => d.classList.toggle('on', n === loc));
     if (index > 0) hint()?.classList.add('gone');
   }
-  const goTo = (id) => { const i = steps.findIndex((s) => s.id === id); if (i >= 0) go(i); };
+  // кнопки «Заявка» / «Оставить заявку» / точка карты: к локации; на телефоне «Заявка» — сразу подлёт к началу формы
+  const goTo = (id) => {
+    let i = steps.findIndex((s) => s.id === id);
+    if (mobile && id === 'order' && i >= 0) i = Math.min(i + 1, steps.findLastIndex((s) => s.id === 'order'));
+    if (i >= 0) go(i);
+  };
   const step = (dir) => { if (performance.now() >= lockedUntil) go(index + dir); };
 
   let wheelAcc = 0;
@@ -421,7 +494,12 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     stands: () => stands,
     shotFor,
     mobile,
-    setEditCam(cam, loc = null) { editCam = cam; editLoc = loc; if (!cam) curId = null; },
+    setEditCam(cam, loc = null) {
+      editCam = cam;
+      editLoc = loc;
+      if (cam) setUnroll(unrollFor('order', 0)); // в редакторе «Заявка» — как на дальнем кадре (на телефоне свёрнута)
+      if (!cam) curId = null;
+    },
     renderCss,
     current: () => steps[index]?.id,
   };

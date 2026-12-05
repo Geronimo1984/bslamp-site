@@ -11,7 +11,8 @@ export const LAYOUT = {
 };
 
 // ТСД анимирован (покачивается), поэтому для него — опорные значения, а не матрица
-export const TSD_LAYOUT = { pos: [1.811, 2.648, -10.757], height: 2.0, rotY: -0.942 };
+// 05.12: ТСД правее на 0.45 м — проходил сквозь стенд заявки на телефоне
+export const TSD_LAYOUT = { pos: [2.26, 2.648, -10.757], height: 2.0, rotY: -0.942 };
 
 export function applyLayout(scene) {
   for (const [path, m] of Object.entries(LAYOUT)) {

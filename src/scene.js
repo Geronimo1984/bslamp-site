@@ -350,8 +350,10 @@ export function createScene(canvas, { mobile }) {
       const dist = from.pos.distanceTo(dest.pos);
       shot = { from, to: dest, t0: performance.now(), dur: dur && Math.min(2600, dur + dist * 45), lift: Math.min(1.6, dist * 0.06), done: false };
     },
-    // для режима «мир»: стенды рисуются той же камерой
+    // для режима «мир»: стенды рисуются той же камерой; ТСД и рендерер — для переднего плана «Заявки»
     camera,
+    renderer,
+    tsd: tsd.group,
     scene,
     THREE,
     onFrame(f) { frameHooks.push(f); },

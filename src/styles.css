@@ -276,7 +276,9 @@ body.world .scene-shade { display: none; }
 #world-css { position: fixed; inset: 0; z-index: 3; pointer-events: none; clip-path: inset(var(--top-h, 0px) 0 0 0); } /* стенд вблизи не залезает на шапку */
 #world-css .stand { pointer-events: auto; transition: opacity 0.25s; }
 /* Safari на телефоне рисует 3D-стенды поверх всего, не глядя на z-index: открыто меню — стенды прячем */
-html.menu-open #world-css { visibility: hidden; }
+html.menu-open #world-css, html.menu-open #world-front { visibility: hidden; }
+/* передний план «Заявки» (ТСД, коробка) — над стендами, под шапкой */
+#world-front { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; clip-path: inset(var(--top-h, 0px) 0 0 0); }
 
 /* стенд-табло: лист бумаги в тёмной раме (рама — в 3D) */
 .stand-board {
@@ -296,6 +298,10 @@ html.menu-open #world-css { visibility: hidden; }
 
 /* стенды с блоками страницы: окно главы, «О нас», заявка (форма + контакты) */
 #world-css .stand .w1c { box-shadow: none; }
+/* на стенде все шаги окна лежат в одной ячейке — высота окна постоянная (по самому высокому шагу).
+   На узких экранах (≤1020px) шаги иначе переключаются через display:none: окно и рама прыгали по высоте */
+body.world #world-css .w1c .ch-steps { display: grid; }
+body.world #world-css .w1c .ch-step { display: block; animation: none; }
 .stand-about { padding: 0; background: none; box-shadow: none; }
 .stand-about .about { margin: 0; opacity: 1; transform: none; }
 .stand-order { padding: 36px 40px 40px; }
@@ -304,6 +310,12 @@ html.menu-open #world-css { visibility: hidden; }
 #world-css .stand-order .order, #world-css .stand-order .contacts { max-width: none; opacity: 1; transform: none; }
 #world-css .stand-order .contacts { box-shadow: inset 0 0 0 1px var(--line); }
 #world-css .stand-order .c-list { grid-template-columns: 1fr; }
+/* телефон, заявка: стенд свёрнут до полосы с заголовком и раскрывается вниз при прокрутке (--unroll 0…1) */
+body.world-m #world-css .stand-order {
+  --rolled: 98px; /* высота полосы с заголовком */
+  clip-path: inset(0 0 calc((1 - var(--unroll, 1)) * (100% - var(--rolled))) 0 round var(--r-m));
+  transition: clip-path 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
 
 /* стенд-монитор с BSL-кодом */
 .stand-monitor { background: #1d1c1a; color: var(--console-ink); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 10px #2c2b29; }
@@ -354,6 +366,7 @@ body.world-m .stand-hero h1 { font-size: 31px; margin-bottom: 16px; }
 body.world-m .stand-hero .lead { font-size: 15px; margin-bottom: 20px; }
 body.world-m .stand-hero .cta { display: grid; gap: 10px; }
 body.world-m .stand-hero .cta .btn { font-size: 16px; padding: 14px 20px; }
+body.world-m .stand-monitor .bsl { min-height: 300px; font-size: 13px; }
 body.world-m .stand-about { padding: 0; }
 body.world-m .stand-about .about { grid-template-columns: minmax(0, 1fr); }
 body.world-m .stand-order { padding: 22px; }
