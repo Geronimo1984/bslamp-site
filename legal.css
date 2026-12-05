@@ -1,0 +1,35 @@
+/* Страницы «Политика» и «Согласие»: тот же стиль «Светлое Такси», без 3D */
+:root {
+  --bg: #f3efe6; --paper: #fbf9f4; --ink: #1f1d19; --muted: #55514a; --line: rgba(31, 29, 25, 0.12);
+  --yellow: #ffd400; --red: #d8352a;
+  --f-head: 'Unbounded', 'Inter', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1b1b1e; --paper: #242428; --ink: #f1eee6; --muted: #b9b4a8; --line: rgba(255, 255, 255, 0.1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--f-body); -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font: 600 18px var(--f-head); letter-spacing: -0.01em; }
+.brand b { color: var(--red); font-weight: 600; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.kicker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+h1 { margin: 0 0 12px; font: 500 clamp(26px, 5vw, 40px)/1.12 var(--f-head); letter-spacing: -0.02em; }
+.meta { margin: 0 0 32px; color: var(--muted); font-size: 14px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 4vw, 36px); }
+h2 { margin: 32px 0 10px; font: 500 18px/1.3 var(--f-head); }
+h2:first-child { margin-top: 0; }
+p, ul, ol { margin: 0 0 12px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 6px; }
+.req { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; }
+.req dt { color: var(--muted); }
+.req dd { margin: 0; }
+@media (max-width: 520px) { .req { grid-template-columns: 1fr; gap: 0; } .req dd { margin-bottom: 10px; } }
+footer { padding: 24px clamp(16px, 4vw, 48px) 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }

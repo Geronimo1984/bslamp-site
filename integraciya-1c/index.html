@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Интеграция 1С с Битрикс24, сайтом и маркетплейсами — BSLamp</title>
+  <meta name="description" content="Интеграция 1С с Битрикс24, сайтами, маркетплейсами и любыми REST / JSON API. Обмен заказами, контрагентами и остатками без ручного ввода и дублей. Удалённо, от 2 500 ₽/час.">
+  <meta name="theme-color" content="#f3efe6">
+  <link rel="canonical" href="https://bslamp.ru/integraciya-1c/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BSLamp">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="https://bslamp.ru/integraciya-1c/">
+  <meta property="og:title" content="Интеграция 1С: обмен без ручного ввода">
+  <meta property="og:description" content="Интеграция 1С с Битрикс24, сайтами, маркетплейсами и любыми REST / JSON API. Обмен заказами, контрагентами и остатками без ручного ввода и дублей. Удалённо, от 2 500 ₽/час.">
+  <meta property="og:image" content="https://bslamp.ru/img/integraciya-1c.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>
+    // кадр склада под тему: днём — дневной, в тёмной теме — вечерний (золотой час); качаем сразу, первым
+    (function () {
+      var dark = document.documentElement.dataset.theme === 'dark';
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high');
+      l.href = '/img/integraciya-1c' + (dark ? '-dark' : '') + '.webp';
+      document.head.appendChild(l);
+    })();
+  </script>
+  <!-- переходы между страницами сайта: плавная смена вместо белой вспышки; соседние страницы услуг
+       браузер скачивает заранее при наведении (только HTML, без запуска 3D — текущая страница не тормозит) -->
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
+  <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Интеграции","description":"Интеграция 1С с Битрикс24, сайтами, маркетплейсами и любыми REST / JSON API. Обмен заказами, контрагентами и остатками без ручного ввода и дублей. Удалённо, от 2 500 ₽/час.","url":"https://bslamp.ru/integraciya-1c/","image":"https://bslamp.ru/img/integraciya-1c.jpg","areaServed":{"@type":"Country","name":"Россия"},"provider":{"@type":"ProfessionalService","name":"BSLamp","url":"https://bslamp.ru/","telephone":"+7-995-079-37-64"},"offers":{"@type":"Offer","priceCurrency":"RUB","price":"2500","description":"от 2500 ₽/час"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Обмен будет в обе стороны?","acceptedAnswer":{"@type":"Answer","text":"Да, если это нужно: например, заказы приходят из Битрикс24 в 1С, а статусы и остатки уходят обратно."}},{"@type":"Question","name":"Что если типовой обмен уже стоит, но работает не так?","acceptedAnswer":{"@type":"Answer","text":"Доработаем или перепишем модуль обмена под ваш процесс — это частая задача."}},{"@type":"Question","name":"Что будет при сбое связи?","acceptedAnswer":{"@type":"Answer","text":"Обмен пишет журнал: видно, что не загрузилось и почему, данные можно отправить повторно без дублей."}},{"@type":"Question","name":"Работаете удалённо?","acceptedAnswer":{"@type":"Answer","text":"Да, вся работа проходит удалённо. Нужен доступ к копии базы 1С и тестовый доступ к API второй системы."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://bslamp.ru/"},{"@type":"ListItem","position":2,"name":"Услуги","item":"https://bslamp.ru/#services"},{"@type":"ListItem","position":3,"name":"Интеграции","item":"https://bslamp.ru/integraciya-1c/"}]}</script>
+  <link rel="preload" href="/fonts/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script type="module" crossorigin src="/assets/styles-uwQjJQkp.js"></script>
+  <script type="module" crossorigin src="/assets/service-main-n_nJ9q0B.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/styles-CFqsiOc_.css">
+</head>
+<body class="svc-page fx3d" data-station="0">
+  <img class="svc-shot" alt="" aria-hidden="true" decoding="sync" fetchpriority="high">
+  <script>document.querySelector('.svc-shot').src = '/img/integraciya-1c' + (document.documentElement.dataset.theme === 'dark' ? '-dark' : '') + '.webp';</script>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="svc-shade" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="BSLamp — на главную"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5a8 8 0 0 0-4.8 14.4c.8.6 1.3 1.5 1.3 2.5V23h7v-1.1c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 5z" fill="#ffd400"/><g fill="#1f1d19"><rect x="12.5" y="10" width="1.2" height="8"/><rect x="14.6" y="10" width=".7" height="8"/><rect x="16.2" y="10" width="1.8" height="8"/><rect x="18.6" y="10" width=".7" height="8"/></g><rect x="12.5" y="24.5" width="7" height="2.5" rx="1" fill="#e5332a"/></svg><span class="brand-name">BSL<b>amp</b></span><span class="brand-tag">разработка 1С</span></a>
+    <nav class="nav">
+      <a href="/#services">Услуги</a><a href="/#cases">Кейсы</a><a href="/#process">Как работаем</a><a href="/#about">О нас</a>
+    </nav>
+    <div class="top-actions"><a class="btn btn-y btn-sm" href="/#order">Заявка</a></div>
+  </header>
+
+  <main>
+    <section class="svc-hero">
+      <nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a><span>›</span><a href="/#services">Услуги</a><span>›</span><span aria-current="page">Интеграции</span></nav>
+      <p class="kicker">Данные ходят сами</p>
+      <h1>Интеграция 1С: обмен без ручного ввода</h1>
+      <p class="lead">Связываем 1С с Битрикс24, сайтом, маркетплейсами и внешними сервисами по API. Заказы, контрагенты и остатки приходят сами — без перепечатывания и дублей.</p>
+      <div class="cta">
+        <a class="btn btn-y" href="/#order">Оставить заявку</a>
+        <a class="btn btn-ghost" href="#svc-case">Смотреть кейсы</a>
+      </div>
+      <p class="svc-rate"><b>от 2 500 ₽/час</b> · удалённо по всей России</p>
+    </section>
+
+    <div class="svc-body">
+      
+      <section class="svc-card">
+        <h2>Что интегрируем</h2>
+        <ul class="svc-points"><li><h3>Битрикс24</h3><p>Сделки, заказы, контрагенты и товары между CRM и 1С — в обе стороны, без дублей.</p></li><li><h3>Сайт и интернет-магазин</h3><p>Заказы с сайта сразу в 1С, остатки и цены из 1С — на сайт.</p></li><li><h3>Маркетплейсы</h3><p>Обмен заказами, остатками и ценами с площадками через их API.</p></li><li><h3>Любые REST / JSON API</h3><p>Службы доставки, карты, банки, сервисы поставщиков — подключаем через HTTP-запросы из 1С.</p></li><li><h3>Доработка типового обмена</h3><p>Когда стандартный обмен не совпадает с вашим процессом — переписываем модуль обмена под вашу логику.</p></li></ul>
+        
+      </section>
+      <section class="svc-card">
+        <h2>Как проходит интеграция</h2>
+        
+        <ol class="svc-steps"><li><h3>Разбираем потоки данных</h3><p>Что, откуда и куда должно приходить, как часто и что делать при расхождениях.</p></li><li><h3>Согласуем схему обмена</h3><p>Описываем, какие объекты и поля сопоставляются, и фиксируем объём работ и стоимость.</p></li><li><h3>Разрабатываем</h3><p>Обмен в расширении, с журналом ошибок, чтобы любой сбой было видно и можно было повторить.</p></li><li><h3>Проверяем на копии</h3><p>Прогоняем обмен на копии базы и тестовых данных, ловим дубли и ошибки сопоставления.</p></li><li><h3>Запускаем и сопровождаем</h3><p>Включаем на рабочей базе и следим за первыми обменами.</p></li></ol>
+      </section>
+
+      
+      <section class="svc-card svc-case" id="svc-case">
+        <h2>Кейс: Битрикс24 ↔ 1С:ERP</h2>
+        <div class="w1c">
+          <header class="w1c-bar"><span class="w1c-logo" aria-hidden="true"></span><b>Битрикс24 ↔ 1С:ERP</b><em class="ch-sticker">ноль ручного ввода</em></header>
+          <div class="svc-case-body">
+            <p class="ch-meta">Производство кофейной продукции · ERP 2.5</p>
+            <dl class="ch-rows">
+              <dt>Задача</dt><dd>Заказы с сайта вводились вручную, появлялись дубли, процесс сайта не совпадал с типовым обменом.</dd>
+              <dt>Решение</dt><dd>Переписали модуль обмена под нестандартный бизнес-процесс: синхронизация заказов, контрагентов и сертификатов.</dd>
+              <dt>Результат</dt><dd class="ch-result">Заказы приходят в 1С сами, ручной ввод и дубли ушли.</dd>
+            </dl>
+            <pre class="w1c-code bsl"><span class="b-line"><span class="b-ln">1</span>Ответ  <span class="b-op">=</span> Соединение<span class="b-op">.</span><span class="b-fn">Получить</span><span class="b-op">(</span>ЗапросЗаказов<span class="b-op">)</span><span class="b-op">;</span></span><span class="b-line"><span class="b-ln">2</span>Заказы <span class="b-op">=</span> <span class="b-fn">ПрочитатьJSON</span><span class="b-op">(</span>Ответ<span class="b-op">.</span><span class="b-fn">ПолучитьТелоКакСтроку</span><span class="b-op">(</span><span class="b-op">)</span><span class="b-op">)</span><span class="b-op">;</span></span><span class="b-line"><span class="b-ln">3</span><span class="b-fn">ЗагрузитьЗаказы</span><span class="b-op">(</span>Заказы<span class="b-op">)</span><span class="b-op">;</span> <span class="b-cm">// без ручного ввода</span></span></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="svc-card">
+        <h2>Сколько стоит</h2>
+        <p class="svc-price">Стоимость зависит от числа систем и объектов обмена — считаем после созвона: от 2 500 ₽/час.</p>
+      </section>
+
+      <section class="svc-card svc-faq">
+        <h2>Частые вопросы</h2>
+        <details><summary>Обмен будет в обе стороны?</summary><p>Да, если это нужно: например, заказы приходят из Битрикс24 в 1С, а статусы и остатки уходят обратно.</p></details><details><summary>Что если типовой обмен уже стоит, но работает не так?</summary><p>Доработаем или перепишем модуль обмена под ваш процесс — это частая задача.</p></details><details><summary>Что будет при сбое связи?</summary><p>Обмен пишет журнал: видно, что не загрузилось и почему, данные можно отправить повторно без дублей.</p></details><details><summary>Работаете удалённо?</summary><p>Да, вся работа проходит удалённо. Нужен доступ к копии базы 1С и тестовый доступ к API второй системы.</p></details>
+      </section>
+
+      <section class="svc-final">
+        <h2>Обсудим вашу интеграцию?</h2>
+        <p>Напишите, какие системы нужно связать и на какой 1С вы работаете, — предложим схему обмена.</p>
+        <div class="cta">
+          <a class="btn btn-y" href="/#order">Оставить заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/geronimo_1984" target="_blank" rel="noopener">Telegram @geronimo_1984</a>
+        </div>
+      </section>
+      <nav class="svc-card svc-others" aria-label="Другие услуги">
+        <h2>Другие услуги</h2>
+        <ul><li><a href="/tsd-1c/">ТСД и склад<span aria-hidden="true">→</span></a></li><li><a href="/dorabotka-1c/">Доработка УТ / КА / ERP<span aria-hidden="true">→</span></a></li><li><a href="/perehod-ut-10-3-na-ut-11/">Миграции и обновления<span aria-hidden="true">→</span></a></li><li><a href="/soprovozhdenie-1c/">Сопровождение<span aria-hidden="true">→</span></a></li><li><a href="/avtomatizaciya-1c/">Автоматизация процессов<span aria-hidden="true">→</span></a></li></ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="foot svc-foot">
+    <span>© 2026 BSLamp · Исполнитель — Ражабова Нигина, ИНН 246531366887, г. Красноярск, Красноярский край · <a href="/privacy/">Политика конфиденциальности</a> · <a href="/">На главную</a></span>
+    <a href="tel:+79950793764">+7 (995) 079-37-64</a>
+  </footer>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>BSLamp — разработка и доработка 1С</title>
-  <meta name="description" content="Доработка УТ, КА и ERP, интеграции, ТСД и склад, миграции и сопровождение 1С. Удалённо по всей России.">
+  <title>Программист 1С: доработка УТ, КА, ERP удалённо — BSLamp</title>
+  <meta name="description" content="Доработка и программирование 1С: УТ 11, КА, ERP 2.5. Интеграции с Битрикс24 и сайтами, ТСД, миграции, сопровождение. Удалённо по всей России, от 2 500 ₽/час.">
   <meta name="theme-color" content="#f3efe6">
   <link rel="canonical" href="https://bslamp.ru/">
   <meta property="og:type" content="website">
@@ -13,9 +13,14 @@
   <meta property="og:image:width" content="800">
   <meta property="og:image:height" content="420">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:title" content="BSLamp — разработка и доработка 1С">
-  <meta property="og:description" content="Доработка УТ, КА и ERP, интеграции, ТСД, миграции и сопровождение 1С.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0b0d'/%3E%3Cpath d='M16 5a8 8 0 0 0-4.8 14.4c.8.6 1.3 1.5 1.3 2.5V23h7v-1.1c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 5z' fill='%23ffd400'/%3E%3Cg fill='%230b0b0d'%3E%3Crect x='12.5' y='10' width='1.2' height='8'/%3E%3Crect x='14.6' y='10' width='.7' height='8'/%3E%3Crect x='16.2' y='10' width='1.8' height='8'/%3E%3Crect x='18.6' y='10' width='.7' height='8'/%3E%3C/g%3E%3Crect x='12.5' y='24.5' width='7' height='2.5' rx='1' fill='%23e5332a'/%3E%3C/svg%3E">
+  <meta property="og:title" content="Программист 1С: доработка УТ, КА, ERP — BSLamp">
+  <meta property="og:description" content="Доработка и программирование 1С, интеграции, ТСД, миграции и сопровождение. Удалённо по всей России, от 2 500 ₽/час.">
+  <!-- значки: файлы, а не встроенная картинка — Яндекс берёт значок для выдачи из /favicon.ico -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="BSLamp">
+  <meta property="og:locale" content="ru_RU">
   <script>
     // тема до отрисовки — чтобы не мигала светлая при сохранённой тёмной
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -23,13 +28,22 @@
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   </script>
-  <!-- модели склада начинают качаться сразу, ещё до скриптов -->
-  <link rel="preload" href="/models/box.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/forklift.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/pallet.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/tsd.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/truck.glb" as="fetch" crossorigin>
-  <link rel="preload" href="/models/server.glb" as="fetch" crossorigin>
+  <script>
+    // модели склада начинают качаться сразу, ещё до скриптов — но только если 3D будет показан
+    // (есть WebGL и не включено «уменьшить движение»): иначе 3,4 МБ на мобильном интернете впустую
+    (function () {
+      try {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var c = document.createElement('canvas');
+        if (!(c.getContext('webgl2') || c.getContext('webgl'))) return;
+        ['box', 'forklift', 'pallet', 'tsd', 'truck', 'server'].forEach(function (n) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = '/models/' + n + '.glb';
+          document.head.appendChild(l);
+        });
+      } catch (e) {}
+    })();
+  </script>
   <style>
     /* Заставка «возникла идея»: лампочка вылетает снизу, мигает, загорается — свет заливает экран и открывает сайт.
        Стили прямо здесь: видны сразу, до загрузки скриптов */
@@ -71,11 +85,104 @@
     #boot:not(.off) ~ #cursor { opacity: 0; } /* курсор-сканер сайта не рисуем поверх заставки */
     @media (prefers-reduced-motion: reduce) { #boot * { animation-duration: .01s !important; animation-delay: 0s !important; } }
   </style>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/assets/index-D5Pm-gjP.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CiLcE0Ax.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "BSLamp",
+  "alternateName": "BSLamp — доработка и программирование 1С",
+  "url": "https://bslamp.ru/",
+  "logo": "https://bslamp.ru/icon-512.png",
+  "image": "https://bslamp.ru/og.jpg",
+  "description": "Доработка и программирование 1С: УТ 11, КА, ERP 2.5. Интеграции, ТСД, миграции и сопровождение. Удалённо по всей России.",
+  "telephone": "+7-995-079-37-64",
+  "email": "n.razhabova@yandex.ru",
+  "taxID": "246531366887",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Красноярск",
+    "addressRegion": "Красноярский край",
+    "addressCountry": "RU"
+  },
+  "priceRange": "от 2 500 ₽/час",
+  "areaServed": {
+    "@type": "Country",
+    "name": "Россия"
+  },
+  "founder": {
+    "@type": "Person",
+    "name": "Нигина Ражабова",
+    "jobTitle": "Специалист по 1С"
+  },
+  "sameAs": [
+    "https://t.me/geronimo_1984",
+    "https://github.com/Geronimo1984"
+  ],
+  "knowsAbout": [
+    "1С:Управление торговлей 11",
+    "1С:Комплексная автоматизация",
+    "1С:ERP 2.5",
+    "Интеграция 1С с Битрикс24",
+    "ТСД Клеверенс Mobile SMARTS",
+    "Миграция УТ 10.3 на УТ 11"
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Услуги по 1С",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Доработка УТ / КА / ERP"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Интеграции 1С (Битрикс24, сайты, маркетплейсы, REST API)"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "ТСД и склад (Клеверенс Mobile SMARTS)"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Миграции и обновления 1С"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Сопровождение 1С"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Автоматизация процессов в 1С"
+        }
+      }
+    ]
+  }
+}
+  </script>
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
+  <link rel="preload" href="/fonts/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script type="module" crossorigin src="/assets/main-BNTOKBgv.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/styles-uwQjJQkp.js">
+  <link rel="stylesheet" crossorigin href="/assets/styles-CFqsiOc_.css">
 </head>
 <body>
   <div id="boot" aria-hidden="true">
@@ -101,7 +208,7 @@
   <div class="grain" aria-hidden="true"></div>
   <div id="cursor" aria-hidden="true"><span class="cur-line"></span><span class="cur-label"></span></div>
   <div id="app">  <header class="top">
-    <a class="brand" href="#hero" aria-label="BSLamp — разработка и доработка 1С">
+    <a class="brand" href="#hero" aria-label="Программист 1С: доработка УТ, КА, ERP удалённо — BSLamp">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <path class="bulb" d="M16 3.5a9 9 0 0 0-5.4 16.2c.9.7 1.4 1.7 1.4 2.8V24h8v-1.5c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 16 3.5z"/>
         <g class="filament"><rect x="12" y="9" width="1.4" height="9"/><rect x="14.4" y="9" width=".8" height="9"/><rect x="16.2" y="9" width="2" height="9"/><rect x="19.1" y="9" width=".8" height="9"/></g>
@@ -149,8 +256,8 @@
     <section id="hero" class="hero">
       <div class="hero-text">
         <p class="kicker">BSLamp · светлая идея для вашей 1С</p>
-        <h1><span class="line"><span>Дорабатываем 1С,</span></span><span class="line"><span class="mark">чтобы бизнес</span></span><span class="line"><span>работал сам</span></span></h1>
-        <p class="lead">УТ 11, КА, ERP 2.5. Интеграции, ТСД, миграции и сопровождение — от сбора требований до внедрения, без посредников.</p>
+        <h1><span class="line"><span>Дорабатываем 1С,</span></span> <span class="line"><span class="mark">чтобы бизнес</span></span> <span class="line"><span>работал сам</span></span></h1>
+        <p class="lead">Программирование и доработка 1С: УТ 11, КА, ERP 2.5. Интеграции, ТСД, миграции и сопровождение — удалённо по всей России, без посредников.</p>
         <div class="cta">
           <a class="btn btn-y" href="#order">Оставить заявку</a>
           <a class="btn btn-ghost" href="#cases">Смотреть кейсы</a>
@@ -167,7 +274,7 @@
 
     <section id="services" class="sec">
       <div class="sec-head reveal">
-        <div><p class="kicker">Что мы делаем</p><h2>Услуги</h2></div>
+        <div><p class="kicker">Что мы делаем</p><h2>Услуги по доработке 1С</h2></div>
         <div class="rate"><strong>от 2 500 ₽/час</strong><span>Точную оценку даём после короткого созвона по задаче.</span></div>
       </div>
       <ol class="svc-list">
@@ -176,37 +283,37 @@
             <span class="svc-num">01</span>
             <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
             <h3>Доработка УТ / КА / ERP</h3>
-            <div class="svc-more"><p>Расширения без снятия с поддержки: отчёты, печатные формы, обработки, новые механизмы.</p></div>
+            <div class="svc-more"><p>Расширения без снятия с поддержки: отчёты, печатные формы, обработки, новые механизмы. <a class="svc-link" href="/dorabotka-1c/">Подробнее →</a></p></div>
           </li>
           <li class="svc reveal" tabindex="0">
             <span class="svc-num">02</span>
             <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg></span>
             <h3>Интеграции</h3>
-            <div class="svc-more"><p>Битрикс24, сайты, маркетплейсы и любые REST / JSON API. Обмен без ручного ввода и дублей.</p></div>
+            <div class="svc-more"><p>Битрикс24, сайты, маркетплейсы и любые REST / JSON API. Обмен без ручного ввода и дублей. <a class="svc-link" href="/integraciya-1c/">Подробнее →</a></p></div>
           </li>
           <li class="svc reveal" tabindex="0">
             <span class="svc-num">03</span>
             <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M7 5v14M10 5v14M14 5v14M16 5v14M20 5v14"/></svg></span>
             <h3>ТСД и склад</h3>
-            <div class="svc-more"><p>Клеверенс Mobile SMARTS: приёмка, отгрузка, инвентаризация, двусторонний обмен с 1С.</p></div>
+            <div class="svc-more"><p>Клеверенс Mobile SMARTS: приёмка, отгрузка, инвентаризация, двусторонний обмен с 1С. <a class="svc-link" href="/tsd-1c/">Подробнее →</a></p></div>
           </li>
           <li class="svc reveal" tabindex="0">
             <span class="svc-num">04</span>
             <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
             <h3>Миграции и обновления</h3>
-            <div class="svc-more"><p>Переход УТ 10.3 → УТ 11, на КА и ERP, обновление доработанных конфигураций.</p></div>
+            <div class="svc-more"><p>Переход УТ 10.3 → УТ 11, на КА и ERP, обновление доработанных конфигураций. <a class="svc-link" href="/perehod-ut-10-3-na-ut-11/">Подробнее →</a></p></div>
           </li>
           <li class="svc reveal" tabindex="0">
             <span class="svc-num">05</span>
             <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3l3.5 3.5M14.2 14.2l3.5 3.5M17.7 6.3l-3.5 3.5M9.8 14.2l-3.5 3.5"/></svg></span>
             <h3>Сопровождение</h3>
-            <div class="svc-more"><p>Абонентская поддержка базы: ошибки, мелкие доработки, обновления, консультации.</p></div>
+            <div class="svc-more"><p>Абонентская поддержка базы: ошибки, мелкие доработки, обновления, консультации. <a class="svc-link" href="/soprovozhdenie-1c/">Подробнее →</a></p></div>
           </li>
           <li class="svc reveal" tabindex="0">
             <span class="svc-num">06</span>
             <span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg></span>
             <h3>Автоматизация процессов</h3>
-            <div class="svc-more"><p>Автозаказ, рабочие места сотрудников, аналитика — убираем рутину из ежедневной работы.</p></div>
+            <div class="svc-more"><p>Автозаказ, рабочие места сотрудников, аналитика — убираем рутину из ежедневной работы. <a class="svc-link" href="/avtomatizaciya-1c/">Подробнее →</a></p></div>
           </li>
       </ol>
       <div class="also-block reveal">
@@ -220,7 +327,7 @@
     <section id="p-tsd" class="pause" aria-label="Склад без бумажек."><p class="pause-text reveal">Склад без бумажек.</p></section>
 
     <section id="cases" class="sec">
-      <div class="sec-head reveal"><div><p class="kicker">Реализованные проекты</p><h2>Кейсы</h2></div></div>
+      <div class="sec-head reveal"><div><p class="kicker">Реализованные проекты</p><h2>Кейсы по доработке 1С</h2></div></div>
       <div class="journal reveal">
         <div class="journal-list" role="tablist" aria-label="Журнал кейсов">
           <div class="journal-head" aria-hidden="true"><span>N</span><span>Проект</span></div>
@@ -321,7 +428,7 @@
     <section id="p-truck" class="pause" aria-label="От заказа до отгрузки — в одной 1С."><p class="pause-text reveal">От заказа до отгрузки — в одной 1С.</p></section>
 
     <section id="process" class="sec">
-      <div class="sec-head reveal"><div><p class="kicker">Как работаем</p><h2>Этапы</h2></div></div>
+      <div class="sec-head reveal"><div><p class="kicker">Как работаем</p><h2>Как проходит доработка 1С</h2></div></div>
       <div class="console reveal">
         <div class="console-title"><span></span><span></span><span></span><em>Консоль запросов</em></div>
         <pre class="console-query" id="console-query" data-text="ВЫБРАТЬ Задача
@@ -347,7 +454,7 @@
             <span class="founder-mark" aria-hidden="true">НР</span>
             <span><em>Основатель</em><b>Нигина Ражабова</b><small>специалист по 1С</small></span>
           </div>
-          <p>BSLamp начался не с курсов, а с бизнеса: основатель студии была управляющей розничной сети — сама вела учёт, заказы и работу операторов в 1С, потом перешла к доработкам и полноценной разработке.</p><p>Поэтому мы сначала разбираемся в процессе, а потом пишем код. Ведём задачу целиком — от сбора требований до внедрения и сопровождения, без лишних посредников.</p>
+          <p>BSLamp начался не с курсов, а с бизнеса: основатель BSLamp была управляющей розничной сети — сама вела учёт, заказы и работу операторов в 1С, потом перешла к доработкам и полноценной разработке.</p><p>Поэтому мы сначала разбираемся в процессе, а потом пишем код. Ведём задачу целиком — от сбора требований до внедрения и сопровождения, без лишних посредников.</p>
         </div>
         <div class="stats">
           <div class="stat"><strong>5+</strong><span>лет в разработке 1С</span></div><div class="stat"><strong>9+</strong><span>лет в IT и управлении</span></div><div class="stat"><strong>80+</strong><span>обученных пользователей</span></div><div class="stat"><strong>4</strong><span>конфигурации: УТ, КА, ERP, Розница</span></div>
@@ -384,19 +491,17 @@
               </div>
               <div class="field"><label for="f-task">Описание задачи</label><textarea id="f-task" name="task" rows="4" placeholder="Что нужно сделать и зачем"></textarea></div>
               <div class="field"><label for="f-contact">Контакт для связи</label><input id="f-contact" name="contact" autocomplete="tel" placeholder="Телефон, почта или Telegram"></div>
-              <p class="draft-note">Черновик хранится только в вашем браузере.</p>
+              <label class="consent"><input type="checkbox" id="f-consent" name="consent"><span>Даю <a href="/soglasie/" target="_blank">согласие на обработку персональных данных</a> и ознакомлен(а) с <a href="/privacy/" target="_blank">политикой</a></span></label>
+              <p class="draft-note">Черновик хранится только в вашем браузере. Оператор персональных данных: Ражабова Нигина, ИНН 246531366887, г. Красноярск, Красноярский край.</p>
             </form>
             <div class="messages" hidden><b>Сообщения:</b><ul></ul></div>
             <div class="posted" hidden>
               <p class="posted-title">✓ Документ проведён</p>
-              <p>Заявка сформирована. Отправьте её удобным способом — ответим в течение дня.</p>
+              <p>Заявка сформирована. Отправьте её письмом — ответим в течение дня.</p>
               <pre></pre>
               <div class="send-row">
-                <a class="send send-tg" data-send="tg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg><span>Telegram</span></a>
-                <a class="send send-wa" data-send="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg><span>WhatsApp</span></a>
-                <a class="send send-mail" data-send="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Почта</span></a>
+                <a class="send send-mail" data-send="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Отправить письмом</span></a>
               </div>
-              <p class="send-hint" hidden>Текст заявки скопирован — вставьте его в чат, если он не подставился сам.</p>
               <button type="button" class="cmd new-order" data-act="new">＋ Новая заявка</button>
             </div>
           </div>
@@ -404,7 +509,7 @@
         </div>
         <aside class="contacts glass reveal">
           <h3>Или напишите напрямую</h3>
-          <a href="https://t.me/geronimo_1984" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg><span>Telegram @geronimo_1984</span></a><a href="tel:+79950793764" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>+7 (995) 079-37-64</span></a><a href="mailto:niginarazhabova1994@gmail.com" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>niginarazhabova1994@gmail.com</span></a><a href="https://github.com/Geronimo1984" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-1-2.5c3 0 6-2 6-5.5a4.5 4.5 0 0 0-1.3-3.2 4 4 0 0 0-.1-3.3s-1.1-.3-3.4 1.3a12 12 0 0 0-6.2 0C6.7 2.7 5.6 3 5.6 3a4 4 0 0 0-.1 3.3A4.5 4.5 0 0 0 4.2 9.5C4.2 13 7.2 15 10 15a3 3 0 0 0-1 2.5V21"/></svg><span>GitHub</span></a>
+          <a href="https://t.me/geronimo_1984" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg><span>Telegram @geronimo_1984</span></a><a href="tel:+79950793764" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>+7 (995) 079-37-64</span></a><a href="mailto:n.razhabova@yandex.ru" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>n.razhabova<wbr>@yandex.ru</span></a><a href="https://github.com/Geronimo1984" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-1-2.5c3 0 6-2 6-5.5a4.5 4.5 0 0 0-1.3-3.2 4 4 0 0 0-.1-3.3s-1.1-.3-3.4 1.3a12 12 0 0 0-6.2 0C6.7 2.7 5.6 3 5.6 3a4 4 0 0 0-.1 3.3A4.5 4.5 0 0 0 4.2 9.5C4.2 13 7.2 15 10 15a3 3 0 0 0-1 2.5V21"/></svg><span>GitHub</span></a>
         </aside>
       </div>
     </section>
@@ -412,7 +517,7 @@
 
   <footer class="foot">
     <div class="wordmark" aria-hidden="true">BSL<b>amp</b></div>
-    <span>© 2026 BSLamp · основатель — Нигина Ражабова · Сайт сделан с нуля: Three.js + немного BSL · <a href="#credits" class="credits-link" aria-controls="credits" aria-expanded="false">3D-модели</a></span>
+    <span class="foot-meta"><span>© 2026 BSLamp</span> <span>Исполнитель — Ражабова Нигина, ИНН 246531366887, г. Красноярск, Красноярский край</span> <a href="/privacy/">Политика конфиденциальности</a> <a href="/soglasie/">Согласие на обработку данных</a> <span>Сайт сделан с нуля: Three.js + немного BSL</span> <a href="#credits" class="credits-link" aria-controls="credits" aria-expanded="false">3D-модели</a></span>
     <a href="#hero">Наверх ↑</a>
     <p class="credits" id="credits" hidden>cygnos, tonielpro520, entropy9ine, absologixemployee, plaggy, poala (Sketchfab, CC BY 4.0, изменены)</p>
   </footer></div>
