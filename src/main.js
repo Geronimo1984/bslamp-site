@@ -26,7 +26,10 @@ const narrow = matchMedia('(max-width: 1020px)').matches;
 let lang = pickLang();
 let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; // по умолчанию светлая
 let scene = null;
-let world = null; // режим «мир»: стенды в 3D (отклонён, оставлен выключенным)
+let world = null; // режим «мир»: стенды в 3D (компьютер); на телефоне — главы
+// «мир» — главный вид на компьютере (решение 05.12); ?flat=1 — прежние главы (для сравнения)
+// 05.12: «мир» и на телефоне — те же стенды (узкие), кадры от её ракурсов
+const WORLD_WANTED = !reduced && !new URLSearchParams(location.search).has('flat');
 let live = null; // «живой склад»: события в 3D по разделу, который читают
 let chapters = null; // главы с закреплённым экраном (компьютер с 3D): услуги, кейсы, этапы
 
@@ -90,7 +93,7 @@ function render() {
   document.body.classList.toggle('chapters-on', !!chapters);
   // пошаговая прокрутка: колесо — сразу перелёт к следующей точке (только вместе с главами, один раз)
   // ошибка в пошаговой прокрутке не должна обрывать запуск сайта (кнопки, заявка, кейсы подключаются ниже)
-  if (chapters && !render.snap) {
+  if (chapters && !render.snap && !WORLD_WANTED) {
     try { render.snap = initSnap({ chapterIds: Object.keys(chapters) }); } catch (err) { console.warn('Пошаговая прокрутка выключена:', err); }
   }
   if (!render.links) {
@@ -108,7 +111,12 @@ function render() {
   initOrder(document.querySelector('.order'), t.order, lang);
   animate();
   if (world) {
-    world.refresh({ t, lang });
+    world.refresh({ t, lang, chapters });
+    // подписи мини-карты и подсказки — на новом языке
+    const names = [lang === 'ru' ? 'Вход' : 'Entrance', t.nav.services, t.nav.cases, t.nav.process, t.nav.about, t.nav.order];
+    document.querySelectorAll('.wm-dot').forEach((d, i) => { d.setAttribute('aria-label', names[i]); d.querySelector('.wm-label').textContent = names[i]; });
+    const hint = document.getElementById('world-hint');
+    if (hint) hint.lastChild.textContent = hintText();
     syncSheet();
   }
 }
@@ -116,6 +124,8 @@ function render() {
 // ---------- режим «мир»: интерфейс поверх сцены (мини-карта, подсказка, заставка, карточка на телефоне) ----------
 const WORLD_IDS = ['hero', 'services', 'cases', 'process', 'about', 'order'];
 let sheetId = null;
+
+const hintText = () => (mobile ? (lang === 'ru' ? 'Свайп вверх — дальше' : 'Swipe up to continue') : (lang === 'ru' ? 'Листайте — едем по складу' : 'Scroll to move through the warehouse'));
 
 function worldChrome() {
   const t = TEXT[lang];
@@ -125,20 +135,22 @@ function worldChrome() {
     <nav id="world-map" aria-label="${lang === 'ru' ? 'Карта склада' : 'Warehouse map'}">
       ${names.map((n, i) => `<button type="button" class="wm-dot" aria-label="${esc(n)}"><span class="wm-label">${n}</span></button>`).join('')}
     </nav>
-    <div id="world-hint" aria-hidden="true"><span class="wh-mouse"></span>${mobile ? (lang === 'ru' ? 'Свайп вверх — дальше' : 'Swipe up to continue') : (lang === 'ru' ? 'Листайте — едем по складу' : 'Scroll to move through the warehouse')}</div>
-    <aside id="world-sheet" class="world-sheet" aria-live="polite"></aside>
-    <div id="world-splash"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="bulb" d="M16 3.5a9 9 0 0 0-5.4 16.2c.9.7 1.4 1.7 1.4 2.8V24h8v-1.5c0-1.1.5-2.1 1.4-2.8A9 9 0 0 0 16 3.5z"/><g class="filament"><rect x="12" y="9" width="1.4" height="9"/><rect x="14.4" y="9" width=".8" height="9"/><rect x="16.2" y="9" width="2" height="9"/><rect x="19.1" y="9" width=".8" height="9"/></g><rect class="base" x="12" y="25.5" width="8" height="3" rx="1.2"/></svg><b>BSL<i>amp</i></b></div>`);
+    <div id="world-hint" aria-hidden="true"><span class="wh-mouse"></span>${hintText()}</div>
+    <aside id="world-sheet" class="world-sheet" aria-live="polite"></aside>`);
+  // заставка «мира» (#world-splash) не нужна: на главной уже есть заставка с лампочкой (#boot)
 }
 
-// на телефоне содержимое локации выезжает снизу: в карточку переносится сама секция (с её кнопками и формой)
+// на телефоне форма заявки выезжает снизу карточкой (секция «Заявка» целиком, с контактами); остальное — на стендах
 function syncSheet(id = sheetId) {
   if (!mobile || !world) return;
   const sheet = document.getElementById('world-sheet');
   const back = sheet.querySelector('section');
   if (back) document.querySelector('main').append(back);
   sheetId = id;
-  const sec = id && document.getElementById(id);
-  if (!sec) return;
+  // 05.12: форма заявки теперь на стенде и на телефоне — карточка снизу не открывается
+  const sec = false && document.getElementById(id);
+  document.body.classList.toggle('sheet-open', !!sec);
+  if (!sec) { sheet.classList.remove('open'); return; }
   // в карточке нет прокрутки страницы — анимации «по скроллу» показываем сразу
   sec.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
   gsap.killTweensOf(sec.querySelectorAll('.ch'));
@@ -153,7 +165,11 @@ async function initWorldMode() {
   if (!scene || reduced) return;
   worldChrome();
   const { initWorld } = await import('./world.js');
-  world = initWorld(scene, { t: TEXT[lang], lang, mobile, typeBsl, reduced });
+  world = initWorld(scene, { t: TEXT[lang], lang, chapters, typeBsl, reduced, mobile });
+  // высота шапки — для обрезки слоя стендов (стенд рядом с камерой иначе рисуется поверх шапки)
+  const topH = () => document.documentElement.style.setProperty('--top-h', `${document.querySelector('.top')?.offsetHeight ?? 0}px`);
+  topH();
+  addEventListener('resize', topH);
   document.addEventListener('world:location', (e) => syncSheet(e.detail.id));
   syncSheet('hero');
 }
@@ -490,4 +506,10 @@ initScene().then(async () => {
   live = initLive(scene, { lang, reduced });
   onScroll();
   // await initWorldMode(); // режим «мир» отклонён 14.11 (метка world-proto)
+  // 05.12 «мир» вернули: на компьютере сайт — стенды на складе
+  if (WORLD_WANTED) await initWorldMode();
+  // разработка: адрес с ?stands=1 — сразу открыть панель «Стенды» (расстановка стендов и кадров в редакторе)
+  if (import.meta.env.DEV && world && new URLSearchParams(location.search).has('stands')) {
+    scene.ready.then(() => fetch(`/scripts/world-panel.js?${Date.now()}`).then((r) => r.text()).then((src) => (0, eval)(src)));
+  }
 });

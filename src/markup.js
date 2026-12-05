@@ -234,7 +234,9 @@ export function appMarkup(t, lang, { number, today }) {
         </div>
         <aside class="contacts glass reveal">
           <h3>${t.order.contactsTitle}</h3>
-          ${contactLinks().map((c) => `<a href="${c.href}" ${c.icon === 'github' ? 'target="_blank" rel="noopener"' : ''}>${icon(c.icon)}<span>${c.icon === 'mail' ? c.label.replace('@', '<wbr>@') : c.label}</span></a>`).join('')}
+          <div class="c-list">
+            ${contactLinks().map((c) => `<a href="${c.href}" ${c.icon === 'github' ? 'target="_blank" rel="noopener"' : ''}><span class="c-ico">${icon(c.icon)}</span><span class="c-txt"><small>${t.order.contactKinds[c.icon]}</small><span>${c.icon === 'mail' ? c.value.replace('@', '<wbr>@') : c.value}</span></span></a>`).join('')}
+          </div>
         </aside>
       </div>
     </section>

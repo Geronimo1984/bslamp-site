@@ -17,11 +17,11 @@ const BG = 0xe9e3d6; // дневной склад: тёплая светлая �
 // Две темы склада: день (светлая тема сайта) и вечер (тёмная). Ссылки на свет и материалы — в LOOK.
 const THEMES = {
   light: { keyColor: 0xfff4e0, keyPos: [8, 16, 10], fillColor: 0xe8eefc, bg: 0xe9e3d6, fog: 0.021, exposure: 1.0, hemi: [0xfffaf0, 0xb8ad98, 1.3], key: 1.9, fill: 0.5, points: 1, strip: 0xffffff,
-    floor: 0xbcb8b0, wall: 0xdedad2, grid: [0xa6a299, 0xb0aca3], dock: 0xbdb5a5, deck: 0x8d8a83, bloom: 0.18, particles: [0x2f2a22, 0.7] },
+    floor: 0xbcb8b0, wall: 0xdedad2, grid: [0xa6a299, 0xb0aca3], dock: 0xbdb5a5, deck: 0x8d8a83, bloom: 0.18, particles: [0xffffff, 0.9] },
   // вечер «золотой час»: низкое тёплое солнце бьёт сквозь левые окна, тени уходят в сине-сиреневый, дымка тёплая
   dark: { bg: 0x4a3a35, fog: 0.018, exposure: 1.45, hemi: [0xffc896, 0x463f5e, 1.3], key: 2.4, fill: 0.55, points: 2.4, strip: 0xffe2b0,
     keyColor: 0xff9f4a, keyPos: [-26, 7, 4], fillColor: 0x8f93d8,
-    floor: 0x5a514c, wall: 0x4a403d, grid: [0x6e604c, 0x5a4f42], dock: 0x5e5552, deck: 0x6a625c, bloom: 0.5, particles: [0xffc46a, 0.55] },
+    floor: 0x5a514c, wall: 0x4a403d, grid: [0x6e604c, 0x5a4f42], dock: 0x5e5552, deck: 0x6a625c, bloom: 0.5, particles: [0xffffff, 0.7] },
 };
 const LOOK = {};
 
@@ -109,6 +109,9 @@ export function createScene(canvas, { mobile }) {
   const mouseTarget = new THREE.Vector2();
   const camPos = new THREE.Vector3();
   const camLook = new THREE.Vector3();
+  // режим «мир»: камера летит по кадрам стендов (pos/look/fov), а не по пути главной; shot — текущий перелёт
+  let shot = null;
+  const shotBase = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: BASE_FOV };
 
   function resize() {
     const w = window.innerWidth;
@@ -183,7 +186,7 @@ export function createScene(canvas, { mobile }) {
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
-    const settled = !fly && Math.abs(target - current) < 1e-4 && Math.abs(dollyTarget - dolly) < 1e-3
+    const settled = !(shot && !shot.done) && !fly && Math.abs(target - current) < 1e-4 && Math.abs(dollyTarget - dolly) < 1e-3
       && lookOff.distanceToSquared(lookOffTarget) < 1e-6 && camOff.distanceToSquared(camOffTarget) < 1e-6
       && now - lastInput > 400 && (tiltOn || mouse.distanceToSquared(mouseTarget) < 1e-5);
     if (settled && (skip = !skip)) { frames++; return; }
@@ -201,10 +204,25 @@ export function createScene(canvas, { mobile }) {
     const u = THREE.MathUtils.clamp(current, 0, 1);
     const k = u * (KEYS.length - 1);
     const i0 = Math.min(Math.floor(k), KEYS.length - 2);
-    // доля между кадрами → параметр кривой; getPoint(i/(n-1)) попадает точно в точку i
-    const pt = THREE.MathUtils.lerp(keyIdx[i0], keyIdx[i0 + 1], k - i0) / (STATIONS.length - 1);
-    posCurve.getPoint(pt, camPos);
-    lookCurve.getPoint(pt, camLook);
+    let shotFov = null;
+    if (shot) {
+      // перелёт к кадру стенда: мягкий старт и посадка, посередине камера чуть поднимается над стеллажами
+      const q = shot.dur > 0 ? Math.min(1, (now - shot.t0) / shot.dur) : 1;
+      const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2;
+      camPos.lerpVectors(shot.from.pos, shot.to.pos, e);
+      camPos.y += Math.sin(Math.PI * e) * shot.lift;
+      camLook.lerpVectors(shot.from.look, shot.to.look, e);
+      shotFov = THREE.MathUtils.lerp(shot.from.fov, shot.to.fov, e);
+      shotBase.pos.copy(camPos);
+      shotBase.look.copy(camLook);
+      shotBase.fov = shotFov;
+      shot.done = q >= 1;
+    } else {
+      // доля между кадрами → параметр кривой; getPoint(i/(n-1)) попадает точно в точку i
+      const pt = THREE.MathUtils.lerp(keyIdx[i0], keyIdx[i0 + 1], k - i0) / (STATIONS.length - 1);
+      posCurve.getPoint(pt, camPos);
+      lookCurve.getPoint(pt, camLook);
+    }
     dolly += (dollyTarget - dolly) * 0.06;
     // наезд сдвигает и камеру, и точку взгляда — иначе, проехав точку взгляда, камера развернулась бы назад
     if (Math.abs(dolly) > 0.001) {
@@ -232,7 +250,7 @@ export function createScene(canvas, { mobile }) {
     camPos.y -= mouse.y * 0.35;
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    const fov = THREE.MathUtils.lerp(stationFov[i0], stationFov[i0 + 1], k - i0);
+    const fov = shotFov ?? THREE.MathUtils.lerp(stationFov[i0], stationFov[i0 + 1], k - i0);
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -322,6 +340,16 @@ export function createScene(canvas, { mobile }) {
     setLookOffset(x, y, z) { lookOffTarget.set(x, y, z); },
     setCamOffset(x, y, z) { camOffTarget.set(x, y, z); },
     curve: posCurve, // путь камеры — чтобы ставить предметы переднего плана рядом с ним, но не на нём
+    // режим «мир»: перелёт к кадру { pos, look, fov }; dur = 0 — сразу в кадр. Первый вызов стартует с текущего ракурса
+    flyShot(to, dur = 1400) {
+      const from = shot
+        ? { pos: shotBase.pos.clone(), look: shotBase.look.clone(), fov: shotBase.fov }
+        : { pos: camPos.clone(), look: camLook.clone(), fov: camera.fov };
+      const dest = { pos: new THREE.Vector3(...to.pos), look: new THREE.Vector3(...to.look), fov: to.fov ?? BASE_FOV };
+      // дальний перелёт — выше дуга и дольше путь
+      const dist = from.pos.distanceTo(dest.pos);
+      shot = { from, to: dest, t0: performance.now(), dur: dur && Math.min(2600, dur + dist * 45), lift: Math.min(1.6, dist * 0.06), done: false };
+    },
     // для режима «мир»: стенды рисуются той же камерой
     camera,
     scene,
@@ -796,8 +824,14 @@ function addBarcodeParticles(scene, count) {
     pos[i * 3 + 2] = 10 - rnd() * 46;
   }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  // цвета фирменные: красные (акцент сайта) и жёлтые (как кнопки), примерно 2 к 1
+  const col = new Float32Array(count * 3);
+  const red = new THREE.Color(0xd8352a);
+  const yellow = new THREE.Color(0xf5b800);
+  for (let i = 0; i < count; i++) (rnd() < 0.65 ? red : yellow).toArray(col, i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const mat = new THREE.PointsMaterial({
-    size: 0.42, map: tex, color: 0x2f2a22, transparent: true, opacity: 0.7, // на светлом — тёмные штрихкоды
+    size: 0.46, map: tex, color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.9,
     depthWrite: false, sizeAttenuation: true,
   });
   const points = new THREE.Points(geo, mat);

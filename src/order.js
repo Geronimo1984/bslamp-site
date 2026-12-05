@@ -139,9 +139,9 @@ function flash(btn, text) {
 
 export function contactLinks() {
   const links = [];
-  if (CONTACTS.telegram) links.push({ href: `https://t.me/${CONTACTS.telegram}`, label: `Telegram @${CONTACTS.telegram}`, icon: 'tg' });
-  links.push({ href: CONTACTS.phoneHref, label: CONTACTS.phone, icon: 'phone' });
-  links.push({ href: `mailto:${CONTACTS.email}`, label: CONTACTS.email, icon: 'mail' });
-  links.push({ href: CONTACTS.github, label: 'GitHub', icon: 'github' });
+  if (CONTACTS.telegram) links.push({ href: `https://t.me/${CONTACTS.telegram}`, label: `Telegram @${CONTACTS.telegram}`, value: `@${CONTACTS.telegram}`, icon: 'tg' });
+  links.push({ href: CONTACTS.phoneHref, label: CONTACTS.phone, value: CONTACTS.phone, icon: 'phone' });
+  links.push({ href: `mailto:${CONTACTS.email}`, label: CONTACTS.email, value: CONTACTS.email, icon: 'mail' });
+  links.push({ href: CONTACTS.github, label: 'GitHub', value: CONTACTS.github.replace(/^https:\/\/github\.com\//, ''), icon: 'github' });
   return links;
 }

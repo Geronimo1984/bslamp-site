@@ -238,8 +238,9 @@ export function addBackdrop(scene, { mobile }) {
   scene.add(dockWall);
 
   // ---------- 4. надписи на стенах ----------
-  const big = plane(canvasTex(2048, 512, (g, w, h) => {
-    g.fillStyle = 'rgba(31,29,25,0.82)';
+  // две версии: тёмные буквы днём, светлые вечером (тёмная тема) — иначе на тёмной стене надпись не видна
+  const logoTex = (ink) => canvasTex(2048, 512, (g, w, h) => {
+    g.fillStyle = ink;
     g.font = `700 ${h * 0.6}px Unbounded, Arial Black, sans-serif`;
     g.textBaseline = 'middle';
     g.textAlign = 'center';
@@ -255,10 +256,16 @@ export function addBackdrop(scene, { mobile }) {
     g.fillStyle = '#1f1d19';
     [-0.1, -0.04, 0.02, 0.08].forEach((dx, k) => g.fillRect(dx * h, -h * 0.2, (k % 2 ? 0.025 : 0.045) * h, h * 0.22));
     g.restore();
-  }), 16, 4);
+  });
+  const logoDay = logoTex('rgba(31,29,25,0.82)');
+  const logoEvening = logoTex('rgba(241,238,230,0.9)');
+  const big = plane(logoDay, 16, 4);
   big.position.set(0, 3.4, -37.82);
+  // логотип на дальней стене: туман склада съедал его почти целиком — делаем его «светящейся вывеской» без тумана
+  big.material.fog = false;
   scene.add(big);
   look.bigLogo = big.material;
+  look.logoTex = [logoDay, logoEvening];
 
   const zoneLeft = plane(stencil('ЗОНА ПРИЁМКИ'), 9, 2.2);
   zoneLeft.position.set(-16.82, 4.2, -18);
@@ -395,7 +402,8 @@ export function addBackdrop(scene, { mobile }) {
       look.dockGlow.color.setHex(dark ? 0xffa860 : 0xfff8e6);
       look.col.color.setHex(dark ? 0x544a46 : 0xb7b3aa);
       look.steel.color.setHex(dark ? 0x6a605a : 0x8f8d88);
-      look.bigLogo.opacity = dark ? 0.55 : 1;
+      look.bigLogo.opacity = dark ? 0.8 : 1;
+      look.bigLogo.map = dark ? look.logoTex[1] : look.logoTex[0];
       look.stencils.forEach((mt) => { mt.opacity = dark ? 0.6 : 1; });
     },
   };

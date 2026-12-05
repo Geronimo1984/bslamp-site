@@ -73,6 +73,10 @@ function makeChapter({ id, kicker, title, path, of, steps, total = steps.length,
     },
     dollyStep, // меняется панелью настройки (?tune=1)
     refresh() { shown = -1; },
+    // режим «мир»: окно главы переезжает на стенд, шаги переключаются колесом
+    win: sec.querySelector('.w1c'),
+    count: steps.length,
+    show,
   };
 }
 
