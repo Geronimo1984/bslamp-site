@@ -40,6 +40,7 @@
   --taxi-label: #66625a;
   --taxi-btn: #fbe26c;
   --taxi-btn-line: #e0bf2a;
+  --taxi-focus: #9c7f00;                  /* рамка поля в фокусе: тёмное золото, на белом контраст 3,5:1 */
   /* тёмная консоль — единственный тёмный акцент */
   --console: #1d1c1a;
   --console-ink: #ece8de;
@@ -246,6 +247,15 @@ section[id] { scroll-margin-top: 64px; }
 @media (max-width: 760px), (pointer: coarse) {
   /* поля 16px: iPhone при меньшем шрифте сам увеличивает страницу и не возвращает масштаб */
   .field input, .field select, .field textarea { font-size: 16px !important; }
+  /* палец: всё нажимаемое не ниже 44px */
+  .win-cmd .cmd { min-height: 44px; }
+  .top-actions .btn-sm { min-height: 44px; }
+  .menu-btn { width: 44px; height: 44px; }
+  .menu-btn span:nth-child(1) { top: 15px; }
+  .menu-btn span:nth-child(2) { top: 21px; }
+  .menu-btn span:nth-child(3) { top: 27px; }
+  .menu-btn[aria-expanded="true"] span:nth-child(1), .menu-btn[aria-expanded="true"] span:nth-child(3) { top: 21px; }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; }
   /* размытие фона и зерно поверх 3D дорого стоят на телефоне — заменены плотным фоном */
   .top, .glass, .rate, .about, .contacts, .svc-list { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   .top { background: var(--bg); }
@@ -384,6 +394,8 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
 .hero-text { max-width: 720px; }
 .hero h1 { font: 500 clamp(30px, 4.1vw, 58px)/1.08 var(--f-head); letter-spacing: -0.025em; margin-bottom: 22px; }
 .hero h1 .line { display: block; padding-bottom: 0.08em; }
+/* телефон: «Дорабатываем 1С,» целиком в первой строке — кегль от ширины экрана, не больше 30px */
+@media (max-width: 480px) { .hero h1 { font-size: min(30px, calc((100vw - 34px) / 11.8)); } }
 .hero h1 .line > span { display: inline-block; }
 /* «маркер» под второй строкой — жёлтый, как выделение в документе */
 /* маркер приглушён — ярче него на экране только кнопка заявки */
@@ -405,7 +417,9 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
   margin: 0; padding: 12px 14px 14px; min-height: 230px; tab-size: 3; -moz-tab-size: 3;
   font: 400 11.5px/1.7 var(--f-mono); white-space: pre; overflow-x: auto;
 }
-.b-ln { display: inline-block; width: 2em; color: #5a5852; user-select: none; }
+.b-ln { display: inline-block; width: 2em; color: #7a776f; user-select: none; }
+/* код первого экрана: длинные строки переносятся (висячий отступ — .b-line), а не обрезаются краем окна */
+.code-card .bsl { white-space: pre-wrap; overflow-x: hidden; }
 .b-kw { color: #ff7a6e; }
 .b-fn { color: var(--yellow); }
 .b-str { color: #a8e0ae; }
@@ -550,10 +564,17 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
   border: 1px solid #c9c5b8; border-radius: 4px; padding: 7px 9px; min-height: 36px;
 }
 .field textarea { resize: vertical; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--taxi-btn-line); outline-offset: -1px; border-color: var(--taxi-btn-line); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--taxi-focus); outline-offset: -1px; border-color: var(--taxi-focus); }
 .field.ro input { background: var(--taxi-bar); color: #6b675c; }
 .field.invalid input, .field.invalid textarea { border-color: var(--red); background: #fff6f5; border-bottom-style: dashed; }
-.draft-note { font-size: 12px; color: #8c887c; }
+.draft-note { font-size: 12px; color: var(--taxi-label); }
+/* согласие на обработку ПД: отдельная галочка, по умолчанию снята; без неё команды окна не срабатывают */
+.consent { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--taxi-ink); cursor: pointer; }
+.consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--taxi-ink); cursor: pointer; }
+.consent a { color: var(--taxi-ink); text-decoration: underline; text-underline-offset: 2px; }
+.consent.invalid { color: var(--red); }
+.consent.invalid input { outline: 2px solid var(--red); outline-offset: 1px; }
+.cmd.is-locked { opacity: 0.5; filter: grayscale(0.6); }
 .messages { margin-top: 14px; padding: 10px 12px; background: #fff6f5; border: 1px solid #f2c4c0; border-radius: 6px; font-size: 13px; color: #8f1e17; }
 .messages ul { margin: 6px 0 0; padding-left: 18px; }
 .posted { margin-top: 14px; padding: 14px; background: #f3fbef; border: 1px solid #c4e2b8; border-radius: 6px; }
@@ -575,7 +596,7 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
 .is-posted form { opacity: 0.6; pointer-events: none; }
 .contacts { padding: 24px; display: grid; gap: 6px; background: var(--surface); }
 .contacts h3 { font: 500 16px var(--f-head); margin-bottom: 10px; }
-.contacts a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; text-decoration: none; color: var(--ink); transition: background 0.2s; word-break: break-all; }
+.contacts a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; text-decoration: none; color: var(--ink); transition: background 0.2s; overflow-wrap: anywhere; } /* почта переносится перед @ (<wbr> в разметке), а не посреди слова */
 .contacts a:hover { background: var(--yellow-soft); color: #17150a; }
 .contacts svg { width: 20px; height: 20px; color: var(--red); flex: none; }
 
@@ -587,6 +608,12 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
 }
 .foot a { color: var(--muted); text-decoration: none; position: relative; z-index: 1; }
 .credits-link { color: inherit !important; text-decoration: none !important; cursor: text; } /* выглядит как обычный текст подвала, но по клику раскрывает авторов */
+/* части подвала через «·»; на узком экране — каждая своей строкой, без висящих точек */
+.foot-meta > :not(:last-child)::after { content: '·'; margin: 0 0.45em; }
+@media (max-width: 640px) {
+  .foot-meta { display: grid; gap: 4px; justify-items: start; }
+  .foot-meta > :not(:last-child)::after { content: none; }
+}
 .credits { flex-basis: 100%; margin: 0; font-size: 11px; color: var(--dim); line-height: 1.5; }
 
 /* ---------- курсор-сканер ---------- */
@@ -656,6 +683,7 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
   .console-query { padding: 14px; }
   .field { grid-template-columns: 1fr; gap: 3px; }
   .field label { padding-top: 0; }
+  .field input, .field select { min-height: 44px; } /* под палец; здесь, а не в блоке выше — иначе перебивает общее min-height: 36px */
   .doc-head, .field-row { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr 1fr; }
   .sticker { right: 8px; top: -14px; font-size: 13px; padding: 8px 11px; }
@@ -707,7 +735,8 @@ h2 { font: 500 clamp(32px, 4.2vw, 54px)/1.08 var(--f-head); letter-spacing: -0.0
   body.has3d .about { grid-template-columns: 1fr; gap: 28px; padding: 32px; background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
   body.has3d .about * { text-shadow: none; }
   body.has3d .order-wrap { grid-template-columns: 1fr; }
-  body.has3d .contacts { background: transparent; border: 0; padding: 8px 0 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* контакты — такая же светлая карточка, как «О нас»: фон есть, значит нужны и отступы */
+  body.has3d .contacts { padding: 28px 32px; }
 }
 
 /* виньетка: края кадра чуть темнее — взгляд уходит в глубину склада */
@@ -761,7 +790,7 @@ body.has3d .sec.chapter-on > .ch-stick { max-width: none; }
 .w1c {
   background: var(--taxi-bg); color: var(--taxi-ink); border: 1px solid var(--taxi-line);
   border-radius: var(--r-m); overflow: hidden; box-shadow: var(--sh-window);
-  --muted: #55514a; --dim: #8a857a; --ink: var(--taxi-ink);
+  --muted: #55514a; --dim: #6f6a60; --ink: var(--taxi-ink); /* --dim темнее общего: мелкие подписи окна читаются (контраст 5:1) */
 }
 .w1c * { text-shadow: none !important; }
 .w1c-bar {
@@ -811,7 +840,7 @@ body.has3d .sec.chapter-on > .ch-stick { max-width: none; }
 .ch-sticker { margin-left: auto; font: 600 12px var(--f-mono); font-style: normal; padding: 5px 10px; border-radius: 999px; background: var(--yellow); color: #17150a; transform: rotate(-2deg); }
 .ch-meta { font: 400 12px var(--f-mono); color: #7a756b; margin-bottom: 12px; }
 .ch-rows { display: grid; grid-template-columns: 86px 1fr; gap: 8px 12px; margin: 0; font-size: 14.5px; line-height: 1.5; }
-.ch-rows dt { font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: #8a857a; padding-top: 3px; }
+.ch-rows dt { font: 500 11px var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); padding-top: 3px; }
 .ch-rows dd { margin: 0; color: #3f3c36; }
 .ch-rows .ch-result { font-weight: 600; color: var(--taxi-ink); background: var(--yellow-soft); padding: 4px 8px; border-radius: 6px; margin-left: -8px; }
 .w1c-status { min-height: 34px; padding: 8px 12px; }
@@ -884,7 +913,7 @@ body.has3d .sec.chapter-on { padding: 0; } /* перебивает общий о
   .w1c-code { margin-top: 10px; padding: 8px 10px; font-size: 10.5px; line-height: 1.6; }
   .ch-meta { font-size: 11px; margin-bottom: 10px; }
   .ch-rows { grid-template-columns: 74px 1fr; gap: 6px 10px; font-size: 13.5px; line-height: 1.45; }
-  .ch-rows dt { font-size: 10px; }
+  .ch-rows dt { font-size: 11px; }
   .ch-sticker { font-size: 11px; padding: 4px 8px; }
   .ch-list { gap: 6px; }
   .ch-list li { padding: 8px 12px; }
@@ -957,9 +986,10 @@ body.has3d .glass { backdrop-filter: none; -webkit-backdrop-filter: none; backgr
   :root[data-theme="dark"] .hero-text .kicker, :root[data-theme="dark"] .hero-text h1, :root[data-theme="dark"] .hero-text .lead { text-shadow: 0 0 2px rgba(27, 27, 30, 0.9), 0 0 12px rgba(27, 27, 30, 0.85); }
 }
 
-/* фокус с клавиатуры: заметное жёлтое кольцо у всех ссылок, кнопок и полей (мышью не появляется) */
+/* фокус с клавиатуры: тёмная линия на жёлтой подложке у всех ссылок, кнопок и полей (мышью не появляется).
+   Одно жёлтое кольцо на молочном фоне почти не видно (контраст 1,25:1) — линия цвета текста видна на любом фоне */
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--yellow); outline-offset: 3px; border-radius: 6px;
+  outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--yellow); border-radius: 6px;
 }
 
 /* ===================== страницы услуг (tsd-1c и др.) =====================

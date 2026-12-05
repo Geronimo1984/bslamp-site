@@ -455,7 +455,10 @@ function initBoot() {
   if (!boot) return () => {};
   let done = false;
   let ready = false;
-  const MIN = reduced ? 0 : 2200; // анимация «идеи» доигрывается до конца, даже если склад уже готов
+  // анимация «идеи» доигрывается до конца, даже если склад уже готов; при повторном заходе за сессию — без ожидания
+  let seen = false;
+  try { seen = sessionStorage.getItem('boot-seen') === '1'; sessionStorage.setItem('boot-seen', '1'); } catch (e) {}
+  const MIN = (reduced || seen) ? 0 : 2200;
   const finish = () => {
     if (done) return;
     done = true;

@@ -1,9 +1,9 @@
 // Разметка страницы услуги — чистая функция (используется генератором pages.mjs, работает и в Node).
 // Первый экран: кадр склада картинкой (сразу) + живая 3D-сцена поверх (подгружается, см. service-main.js).
 // Ниже — текст для поиска на читаемых карточках в стиле сайта, частые вопросы, кейс, призыв к заявке.
-import { esc } from './markup.js';
+import { esc, legalLine } from './markup.js';
 import { bslHtml } from './bsl.js';
-import { TEXT, CONTACTS, RATE_FROM, BRAND } from './content.js';
+import { TEXT, CONTACTS, RATE_FROM, BRAND, LEGAL } from './content.js';
 import { SERVICES } from './services.js';
 
 const SITE = 'https://bslamp.ru';
@@ -82,9 +82,9 @@ export function servicePageHtml(s) {
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
   <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
   ${jsonLd(s, caseItem)}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
 </head>
 <body class="svc-page${s.fx === 'flat' ? '' : ' fx3d'}" data-station="${s.station}">
   <img class="svc-shot" alt="" aria-hidden="true" decoding="sync" fetchpriority="high">
@@ -164,7 +164,7 @@ export function servicePageHtml(s) {
   </main>
 
   <footer class="foot svc-foot">
-    <span>© ${new Date().getFullYear()} ${BRAND} · ${esc(t.footer.owner)} · <a href="/">На главную</a></span>
+    <span>© ${new Date().getFullYear()} ${BRAND} · ${esc(t.footer.performer)} — ${esc(legalLine('ru'))} · <a href="${LEGAL.privacy}">${esc(t.footer.privacy)}</a> · <a href="/">На главную</a></span>
     <a href="${CONTACTS.phoneHref}">${esc(CONTACTS.phone)}</a>
   </footer>
   <script type="module" src="/src/service-main.js"></script>

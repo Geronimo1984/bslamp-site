@@ -1,8 +1,14 @@
 // Разметка страницы — чистая функция: собирается и в браузере, и при сборке (предотрисовка для поисковиков)
-import { BRAND, MODEL_CREDITS } from './content.js';
+import { BRAND, MODEL_CREDITS, LEGAL } from './content.js';
 import { contactLinks } from './order.js';
 
 export const NAV = ['services', 'cases', 'process', 'about'];
+
+// Кто исполнитель: ФИО, ИНН, город — в подвале всех страниц и у формы заявки (149-ФЗ ст. 10)
+export function legalLine(lang) {
+  const l = lang === 'ru' ? LEGAL : { ...LEGAL, ...LEGAL.en };
+  return `${l.name}, ${lang === 'ru' ? 'ИНН' : 'INN'} ${l.inn}, ${l.city}`; // статус не обязателен (149-ФЗ ст. 10): ФИО, адрес, e-mail
+}
 export const PAUSE = (id, text) => `<section id="p-${id}" class="pause" aria-label="${esc(text)}"><p class="pause-text reveal">${text}</p></section>`;
 
 
@@ -206,7 +212,8 @@ export function appMarkup(t, lang, { number, today }) {
               </div>
               <div class="field"><label for="f-task">${t.order.fields.task}</label><textarea id="f-task" name="task" rows="4" placeholder="${esc(t.order.fields.taskPh)}"></textarea></div>
               <div class="field"><label for="f-contact">${t.order.fields.contact}</label><input id="f-contact" name="contact" autocomplete="tel" placeholder="${esc(t.order.fields.contactPh)}"></div>
-              <p class="draft-note">${t.order.draftNote}</p>
+              <label class="consent"><input type="checkbox" id="f-consent" name="consent"><span>${t.order.consent}</span></label>
+              <p class="draft-note">${t.order.draftNote} ${t.order.operator}: ${legalLine(lang)}.</p>
             </form>
             <div class="messages" hidden><b>${lang === 'ru' ? 'Сообщения:' : 'Messages:'}</b><ul></ul></div>
             <div class="posted" hidden>
@@ -214,11 +221,8 @@ export function appMarkup(t, lang, { number, today }) {
               <p>${t.order.postedText}</p>
               <pre></pre>
               <div class="send-row">
-                <a class="send send-tg" data-send="tg" target="_blank" rel="noopener">${icon('tg')}<span>Telegram</span></a>
-                <a class="send send-wa" data-send="wa" target="_blank" rel="noopener">${icon('wa')}<span>WhatsApp</span></a>
                 <a class="send send-mail" data-send="mail">${icon('mail')}<span>${t.order.sendMail}</span></a>
               </div>
-              <p class="send-hint" hidden>${t.order.copiedHint}</p>
               <button type="button" class="cmd new-order" data-act="new">＋ ${t.order.newOrder}</button>
             </div>
           `, {
@@ -230,7 +234,7 @@ export function appMarkup(t, lang, { number, today }) {
         </div>
         <aside class="contacts glass reveal">
           <h3>${t.order.contactsTitle}</h3>
-          ${contactLinks().map((c) => `<a href="${c.href}" ${c.icon === 'github' ? 'target="_blank" rel="noopener"' : ''}>${icon(c.icon)}<span>${c.label}</span></a>`).join('')}
+          ${contactLinks().map((c) => `<a href="${c.href}" ${c.icon === 'github' ? 'target="_blank" rel="noopener"' : ''}>${icon(c.icon)}<span>${c.icon === 'mail' ? c.label.replace('@', '<wbr>@') : c.label}</span></a>`).join('')}
         </aside>
       </div>
     </section>
@@ -238,7 +242,7 @@ export function appMarkup(t, lang, { number, today }) {
 
   <footer class="foot">
     <div class="wordmark" aria-hidden="true">BSL<b>amp</b></div>
-    <span>© ${new Date().getFullYear()} ${BRAND} · ${t.footer.owner} · ${t.footer.made} · <a href="#credits" class="credits-link" aria-controls="credits" aria-expanded="false">${t.footer.credits}</a></span>
+    <span class="foot-meta"><span>© ${new Date().getFullYear()} ${BRAND}</span> <span>${t.footer.performer} — ${legalLine(lang)}</span> <a href="${LEGAL.privacy}">${t.footer.privacy}</a> <a href="${LEGAL.consent}">${t.footer.consent}</a> <span>${t.footer.made}</span> <a href="#credits" class="credits-link" aria-controls="credits" aria-expanded="false">${t.footer.credits}</a></span>
     <a href="#hero">${t.footer.top} ↑</a>
     <p class="credits" id="credits" hidden>${MODEL_CREDITS.map((m) => m.author).join(', ')} (Sketchfab, CC BY 4.0, ${lang === 'ru' ? 'изменены' : 'modified'})</p>
   </footer>`;

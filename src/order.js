@@ -1,5 +1,7 @@
 // Форма заявки в виде документа 1С: «Записать» — черновик, «Провести» — проверка и кнопки отправки.
-// Сайт данные никуда не отправляет: клиент сам пишет в Telegram, WhatsApp или на почту с готовым текстом.
+// Сайт данные никуда не отправляет: клиент сам отправляет письмо с готовым текстом на российскую почту.
+// Telegram/WhatsApp для заявки не используем — при сборе ПД нельзя использовать базы за рубежом (152-ФЗ ст. 18 ч. 5).
+// Без отметки согласия (отдельный документ /soglasie/) кнопки «Провести»/«Записать» не срабатывают.
 import { CONTACTS } from './content.js';
 
 const DRAFT_KEY = 'order-draft';
@@ -23,6 +25,20 @@ export function initOrder(root, t, lang) {
   const title = root.querySelector('.win-title-text');
   const fields = ['name', 'config', 'kind', 'task', 'contact'];
   const required = ['name', 'task', 'contact'];
+
+  const consent = form.elements.consent;
+  const commands = root.querySelectorAll('[data-act="post"], [data-act="write"], [data-act="post-only"]');
+  const syncLock = () => commands.forEach((b) => b.classList.toggle('is-locked', !consent.checked));
+  consent.addEventListener('change', () => { syncLock(); if (consent.checked) showMessages([]); consent.closest('.consent').classList.remove('invalid'); });
+
+  // согласие не отмечено — объясняем, что нужно, и ведём к галочке
+  function consentGiven() {
+    if (consent.checked) return true;
+    consent.closest('.consent').classList.add('invalid');
+    showMessages([t.consentRequired]);
+    consent.focus();
+    return false;
+  }
 
   const draft = readDraft();
   if (draft) fields.forEach((f) => { if (draft[f] && form.elements[f]) form.elements[f].value = draft[f]; });
@@ -54,6 +70,7 @@ export function initOrder(root, t, lang) {
   });
 
   root.querySelector('[data-act="write"]').addEventListener('click', () => {
+    if (!consentGiven()) return;
     const ok = writeDraft(collect());
     showMessages([]);
     flash(root.querySelector('[data-act="write"]'), ok ? t.saved : t.saveFailed);
@@ -69,11 +86,12 @@ export function initOrder(root, t, lang) {
     root.classList.remove('is-posted');
     title.textContent = titleNew;
     done.hidden = true;
-    done.querySelector('.send-hint').hidden = true;
+    syncLock();
     form.elements.name.focus();
   });
 
   const post = async () => {
+    if (!consentGiven()) return;
     const data = validate();
     if (!data) return;
     writeDraft(data);
@@ -85,18 +103,13 @@ export function initOrder(root, t, lang) {
     done.hidden = false;
     done.querySelector('pre').textContent = text;
     const links = sendLinks(text, `${t.doc} ${number}`);
-    done.querySelector('[data-send="tg"]').href = links.tg;
-    done.querySelector('[data-send="wa"]').href = links.wa;
     done.querySelector('[data-send="mail"]').href = links.mail;
-    // Telegram подставляет текст не везде (компьютер, старые версии) — копируем его заодно
-    done.querySelector('[data-send="tg"]').onclick = () => {
-      navigator.clipboard?.writeText(text).then(() => { done.querySelector('.send-hint').hidden = false; }).catch(() => {});
-    };
     done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   root.querySelector('[data-act="post"]').addEventListener('click', post);
   root.querySelector('[data-act="post-only"]').addEventListener('click', post);
   form.addEventListener('submit', (e) => { e.preventDefault(); post(); });
+  syncLock();
 }
 
 function leadText(d, t, number) {
@@ -112,10 +125,7 @@ function leadText(d, t, number) {
 
 function sendLinks(text, subject) {
   const enc = encodeURIComponent;
-  const phone = CONTACTS.phoneHref.replace(/\D/g, '');
   return {
-    tg: `https://t.me/${CONTACTS.telegram}?text=${enc(text)}`,
-    wa: `https://wa.me/${phone}?text=${enc(text)}`,
     mail: `mailto:${CONTACTS.email}?subject=${enc(subject)}&body=${enc(text)}`,
   };
 }

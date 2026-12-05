@@ -4,12 +4,24 @@ export const CONTACTS = {
   telegram: 'geronimo_1984', // ник без @
   phone: '+7 (995) 079-37-64',
   phoneHref: 'tel:+79950793764',
-  email: 'niginarazhabova1994@gmail.com',
+  email: 'n.razhabova@yandex.ru', // российская почта: заявки собираем только через сервисы в РФ (152-ФЗ ст. 18 ч. 5)
   github: 'https://github.com/Geronimo1984',
 };
 
 export const BRAND = 'BSLamp';
 export const OWNER = { ru: 'Нигина Ражабова', en: 'Nigina Razhabova' };
+
+// Исполнитель и оператор персональных данных (149-ФЗ ст. 10: наименование, место нахождения, e-mail)
+export const LEGAL = {
+  name: 'Ражабова Нигина',
+  status: 'самозанятая (плательщик налога на профессиональный доход)',
+  statusShort: 'самозанятая',
+  inn: '246531366887',
+  city: 'г. Красноярск, Красноярский край',
+  privacy: '/privacy/',
+  consent: '/soglasie/',
+  en: { name: 'Nigina Razhabova', statusShort: 'self-employed', city: 'Krasnoyarsk, Russia' },
+};
 
 // 3D-модели Sketchfab по лицензии CC BY 4.0 — обязательно указывать автора и ссылку
 export const MODEL_CREDITS = [
@@ -125,7 +137,7 @@ export const TEXT = {
       founder: 'Нигина Ражабова',
       founderRole: 'специалист по 1С',
       text: [
-        'BSLamp начался не с курсов, а с бизнеса: основатель студии была управляющей розничной сети — сама вела учёт, заказы и работу операторов в 1С, потом перешла к доработкам и полноценной разработке.',
+        'BSLamp начался не с курсов, а с бизнеса: основатель BSLamp была управляющей розничной сети — сама вела учёт, заказы и работу операторов в 1С, потом перешла к доработкам и полноценной разработке.',
         'Поэтому мы сначала разбираемся в процессе, а потом пишем код. Ведём задачу целиком — от сбора требований до внедрения и сопровождения, без лишних посредников.',
       ],
       stats: [
@@ -156,18 +168,20 @@ export const TEXT = {
       buttons: { post: 'Провести и закрыть', write: 'Записать', postOnly: 'Провести' },
       required: 'Заполните поле',
       posted: 'Документ проведён',
-      postedText: 'Заявка сформирована. Отправьте её удобным способом — ответим в течение дня.',
-      sendMail: 'Почта',
-      copiedHint: 'Текст заявки скопирован — вставьте его в чат, если он не подставился сам.',
+      postedText: 'Заявка сформирована. Отправьте её письмом — ответим в течение дня.',
+      sendMail: 'Отправить письмом',
+      consent: 'Даю <a href="/soglasie/" target="_blank">согласие на обработку персональных данных</a> и ознакомлен(а) с <a href="/privacy/" target="_blank">политикой</a>',
+      consentRequired: 'Отметьте согласие на обработку персональных данных — без него заявку не провести',
       copy: 'Скопировать текст заявки',
       copied: 'Скопировано',
       saved: 'Черновик записан',
       saveFailed: 'Браузер не дал сохранить',
       newOrder: 'Новая заявка',
       draftNote: 'Черновик хранится только в вашем браузере.',
+      operator: 'Оператор персональных данных',
       contactsTitle: 'Или напишите напрямую',
     },
-    footer: { made: 'Сайт сделан с нуля: Three.js + немного BSL', top: 'Наверх', owner: 'основатель — Нигина Ражабова', credits: '3D-модели' },
+    footer: { made: 'Сайт сделан с нуля: Three.js + немного BSL', top: 'Наверх', owner: 'основатель — Нигина Ражабова', performer: 'Исполнитель', inn: 'ИНН', privacy: 'Политика конфиденциальности', consent: 'Согласие на обработку данных', credits: '3D-модели' },
     lang: 'EN',
   },
 
@@ -298,18 +312,20 @@ export const TEXT = {
       buttons: { post: 'Post and close', write: 'Save', postOnly: 'Post' },
       required: 'Please fill in',
       posted: 'Document posted',
-      postedText: 'Your request is ready. Send it any way you like — we reply within a day.',
-      sendMail: 'Email',
-      copiedHint: 'The request text is copied — paste it into the chat if it wasn’t filled in.',
+      postedText: 'Your request is ready. Send it by email — we reply within a day.',
+      sendMail: 'Send by email',
+      consent: 'I consent to the <a href="/soglasie/" target="_blank">processing of my personal data</a> and have read the <a href="/privacy/" target="_blank">privacy policy</a> (in Russian)',
+      consentRequired: 'Please tick the personal data consent — the request can’t be posted without it',
       copy: 'Copy request text',
       copied: 'Copied',
       saved: 'Draft saved',
       saveFailed: 'Browser blocked saving',
       newOrder: 'New request',
       draftNote: 'The draft is stored only in your browser.',
+      operator: 'Personal data operator',
       contactsTitle: 'Or write directly',
     },
-    footer: { made: 'Built from scratch: Three.js and a bit of BSL', top: 'Back to top', owner: 'founder Nigina Razhabova', credits: '3D models' },
+    footer: { made: 'Built from scratch: Three.js and a bit of BSL', top: 'Back to top', owner: 'founder Nigina Razhabova', performer: 'Contractor', inn: 'INN', privacy: 'Privacy policy (RU)', consent: 'Data processing consent (RU)', credits: '3D models' },
     lang: 'RU',
   },
 };

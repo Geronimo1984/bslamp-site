@@ -43,6 +43,9 @@ export function createScene(canvas, { mobile }) {
   renderer.setClearColor(BG, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
+  // тени только на компьютере: стиль 3D & Hyperrealism (28.11.2026) — без теней склад выглядел плоским
+  renderer.shadowMap.enabled = !mobile;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
@@ -301,6 +304,7 @@ export function createScene(canvas, { mobile }) {
       const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       mats.forEach((m) => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].forEach((k) => m[k] && renderer.initTexture(m[k])));
     });
+    enableShadows(scene, LOOK.key, mobile); // после загрузки моделей — тени отбрасывают и они
     renderer.compile(scene, camera);
     requestAnimationFrame(() => requestAnimationFrame(() => resolveReady()));
   });
@@ -821,4 +825,45 @@ function mulberry32(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+// ---------- тени ----------
+// Мягкие тени от основного света («солнце» из окон): стеллажи, коробки, погрузчик, грузовик ложатся на пол и друг на друга.
+// Светящиеся и прозрачные (полосы света, лучи ТСД, подсветки) тень не отбрасывают. На телефоне выключено — бережём скорость.
+function enableShadows(scene, key, mobile) {
+  if (mobile) return;
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  const cam = key.shadow.camera;
+  cam.left = -34;
+  cam.right = 34;
+  cam.top = 34;
+  cam.bottom = -34;
+  cam.near = 1;
+  cam.far = 90;
+  cam.updateProjectionMatrix();
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.03;
+  // цель света — середина склада по длине (от первого экрана до серверной)
+  key.target.position.set(0, 0, -8);
+  if (key.target.parent !== scene) scene.add(key.target);
+  key.target.updateMatrixWorld();
+  const touched = new Set();
+  const _box = new THREE.Box3(), _size = new THREE.Vector3();
+  scene.traverse((o) => {
+    if (!o.isMesh || o.userData.noShadow) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (mats.some((m) => m && (m.transparent === true || m.type === 'MeshBasicMaterial'))) return;
+    // стены, пол, потолок тень не отбрасывают (только принимают): иначе вечером низкое солнце из левых окон
+    // упирается в стену и весь склад уходит в тень — пропадает «золотой час» (замечание 28.11)
+    _box.setFromObject(o);
+    _box.getSize(_size);
+    const _minSide = Math.min(_size.x, _size.y, _size.z);
+    const _maxSide = Math.max(_size.x, _size.y, _size.z);
+    const _isThinLarge = _minSide < 0.4 && _maxSide > 10;
+    o.castShadow = !_isThinLarge;
+    o.receiveShadow = true;
+    mats.forEach((m) => m && touched.add(m));
+  });
+  touched.forEach((m) => { m.needsUpdate = true; });
 }
