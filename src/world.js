@@ -401,7 +401,10 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     const pan = orderPan();
     const s = standOf('order');
     if (!pan || k === 0) { if (s) s.lift = 0; return shotFor('order'); }
-    const j = Math.min(k - 1, pan.n);
+    // последний шаг — всегда низ формы: шаги считаются при загрузке, а форма потом может стать выше
+    // (шрифты, появление блоков, другая высота экрана телефона) — без этого подвал оставался за краем
+    const lastK = steps.filter((st) => st.id === 'order').length - 1;
+    const j = k >= lastK ? pan.n : Math.min(k - 1, pan.n);
     const c = s.group.position;
     const y = pan.n ? pan.firstY - ((pan.firstY - pan.lastY) * j) / pan.n : (pan.firstY + pan.lastY) / 2;
     // длинная форма уходит ниже пола: камера не опускается ниже ORDER_CAM_MIN_Y, вместо этого форма поднимается навстречу
@@ -423,6 +426,13 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   buildSteps();
   let index = 0;
   let lockedUntil = 0;
+  // телефон: форма заявки дорастает в высоту после загрузки (шрифты, появление блоков) — шаги к ней пересчитываем.
+  // «Заявка» — последняя локация, поэтому номера шагов перед ней не сдвигаются
+  if (mobile) {
+    const recount = () => { buildSteps(); index = Math.min(index, steps.length - 1); };
+    document.fonts?.ready.then(recount);
+    setTimeout(recount, 3000);
+  }
   let curId = null;
   const dots = () => document.querySelectorAll('.wm-dot');
   const hint = () => document.getElementById('world-hint');
