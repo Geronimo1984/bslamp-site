@@ -73,7 +73,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
 
   // Телефон, «Заявка»: стенд — это свёрнутая полоса (заголовок + чуть приоткрытая форма); её и двигают в редакторе.
   // Форма раскрывается от неё вниз. ORDER_ROLLED_PX — высота полосы с заголовком (как --rolled в styles.css)
-  const ORDER_PEEK = 0.12; // насколько приоткрыта заявка на дальнем кадре (доля высоты после заголовка)
+  const ORDER_PEEK = 0; // насколько приоткрыта заявка на дальнем кадре (доля высоты после заголовка): 0 — только заголовок
   const ORDER_ROLLED_PX = 98;
   const rolledPx = (s, hPx) => (mobile && s.id === 'order' ? ORDER_ROLLED_PX + ORDER_PEEK * Math.max(0, hPx - ORDER_ROLLED_PX) : hPx);
 
@@ -179,7 +179,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   // Насколько раскрыто — переменная --unroll (0…1) на стенде, движение — CSS-переход
   function unrollFor(id, k) {
     if (!mobile || id !== 'order') return 1;
-    // дальний кадр — чуть приоткрыто (видно начало формы: понятно, что раскрывается дальше);
+    // дальний кадр — свёрнуто до заголовка (ORDER_PEEK);
     // с каждым свайпом раскрывается дальше, на последнем — целиком
     const n = steps.filter((st) => st.id === 'order').length;
     return n > 1 ? ORDER_PEEK + (1 - ORDER_PEEK) * (k / (n - 1)) : 1;
