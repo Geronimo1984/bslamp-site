@@ -169,6 +169,9 @@ export function initLive(scene3d, { lang, reduced }) {
   tickSprite.material.fog = false;
   tickSprite.renderOrder = 10;
   tickSprite.visible = false;
+  // режим «мир»: стенды (HTML) лежат поверх сцены и закрывали значок — он дорисовывается ещё раз над ними (world.js, слой 3)
+  tickSprite.name = 'Значок «Принято» (сканирование)'; // в режиме «мир» место задаёт её табличка (world.js → userData.base)
+  tickSprite.layers.enable(3);
   scene.add(tickSprite);
   const crate = scene.getObjectByName('Коробка со штрихкодом');
   const CRATE = crate ? crate.position.clone() : new THREE.Vector3(0.8, 1.15, -10.6);
@@ -288,7 +291,11 @@ export function initLive(scene3d, { lang, reduced }) {
       tickSprite.visible = p < 1;
       if (p >= 1) scanAt = -1;
       else {
-        tickSprite.position.set(CRATE.x - 0.45, CRATE.y + 0.5 + p * 0.3, CRATE.z + 0.3);
+        const base = tickSprite.userData.base;
+        if (base) tickSprite.position.set(base.x, base.y + p * 0.3, base.z);
+        else tickSprite.position.set(CRATE.x - 0.45, CRATE.y + 0.5 + p * 0.3, CRATE.z + 0.3);
+        const k = tickSprite.userData.size ?? 1;
+        tickSprite.scale.set(1.3 * k, 0.4 * k, 1);
         tickSprite.material.opacity = p < 0.15 ? p / 0.15 : 1 - Math.max(0, (p - 0.6) / 0.4);
       }
     }

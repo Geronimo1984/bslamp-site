@@ -325,6 +325,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   // Передний план «Заявки»: ТСД и коробка со штрихкодом стоят перед стендом, но HTML стенда (CSS3D) рисуется
   // поверх всей 3D-сцены и закрывал их. У «Заявки» они дорисовываются ещё раз — во втором прозрачном холсте над стендами
   const FRONT_LAYER = 2;
+  const TICK_LAYER = 3; // значок «✓ Принято» над коробкой (live.js) — тоже поверх стендов
   const front = (() => {
     const main = scene3d.renderer;
     if (!main) return null;
@@ -345,15 +346,15 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     };
     let shown = false;
     return {
-      render(cam, on) {
+      render(cam, on, layer = FRONT_LAYER) {
         if (on !== shown) { shown = on; canvas.style.display = on ? '' : 'none'; }
         if (!on) return;
-        if (frameNo % 60 === 1) tag();
+        if (layer === FRONT_LAYER && frameNo % 60 === 1) tag();
         const sc = scene3d.scene;
         const bg = sc.background;
         const mask = cam.layers.mask;
         sc.background = null;
-        cam.layers.set(FRONT_LAYER);
+        cam.layers.set(layer);
         r.toneMappingExposure = main.toneMappingExposure;
         r.render(sc, cam);
         cam.layers.mask = mask;
@@ -361,11 +362,43 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
       },
     };
   })();
+  // Значок «✓ Принято» (сканирование коробки на «Кейсах», live.js): где он всплывает — ставит она сама в редакторе.
+  // В редакторе это тёмная табличка «Значок «Принято»» (видна только там); её место — в расстановке как стенд 'tick'
+  // (STANDS.tick / MOBILE_STANDS.tick). Нет записи — как раньше: слева над коробкой
+  const tickHandle = (() => {
+    const crate = scene3d.scene.getObjectByName('Коробка со штрихкодом');
+    const def = crate ? [crate.position.x - 0.45, crate.position.y + 0.5, crate.position.z + 0.3] : [0.35, 1.65, -10.3];
+    const cfg = { pos: def, rotY: 0, scale: 1, ...(mobile ? MOBILE_STANDS.tick ?? STANDS.tick : STANDS.tick), ...devLayout().stands?.tick };
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.4), new THREE.MeshBasicMaterial({ color: 0x1f1d19, side: THREE.DoubleSide, transparent: true, depthTest: false }));
+    mesh.name = 'Значок «Принято»';
+    mesh.userData.standId = 'tick';
+    mesh.userData.pickFirst = true; // в редакторе рисуется поверх стендов — и выбирается раньше них
+    mesh.layers.enable(TICK_LAYER);
+    mesh.renderOrder = 11;
+    mesh.position.fromArray(cfg.pos);
+    mesh.rotation.y = cfg.rotY;
+    mesh.scale.setScalar(cfg.scale);
+    mesh.visible = false;
+    scene3d.scene.add(mesh);
+    return { id: 'tick', group: mesh };
+  })();
+  let tickObj;
   scene3d.onFrame((_, cam) => {
+    // значок всплывает от места таблички (live.js читает userData.base); табличка видна только в редакторе
+    tickObj ??= scene3d.scene.getObjectByName('Значок «Принято» (сканирование)');
+    const h = tickHandle.group;
+    h.visible = !!editCam;
+    if (tickObj) {
+      tickObj.userData.base = h.position;
+      tickObj.userData.size = h.scale.x;
+      if (editCam && !h.material.map && tickObj.material.map) { h.material.map = tickObj.material.map; h.material.color.set(0xffffff); h.material.needsUpdate = true; }
+    }
     if (editCam) return;
     renderCss(cam);
     // телефон, дальний кадр «Заявки»; вблизи формы (прокрутка) не рисуем — коробка закрывала бы контакты
-    front?.render(cam, mobile && curId === 'order' && steps[index]?.k === 0); // только телефон: на компьютере ТСД закрыл бы контакты
+    const tick = tickObj;
+    if (mobile && curId === 'order' && steps[index]?.k === 0) front?.render(cam, true); // только телефон: на компьютере ТСД закрыл бы контакты
+    else front?.render(cam, !!tick?.visible, TICK_LAYER); // значок «Принято» при сканировании — над стендом
   });
 
   // ---------- шаги: пункты на стенде, затем следующий стенд ----------
@@ -509,7 +542,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     go,
     goTo,
     // для панели расстановки (только разработка)
-    stands: () => stands,
+    stands: () => [...stands, tickHandle], // + значок «Принято» — двигается так же
     shotFor,
     mobile,
     setEditCam(cam, loc = null) {
@@ -519,6 +552,8 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
       if (!cam) curId = null;
     },
     renderCss,
+    // редактор: табличка значка «Принято» — поверх стендов (второй прозрачный холст)
+    renderTick: (cam) => front?.render(cam, true, TICK_LAYER),
     current: () => steps[index]?.id,
   };
   if (import.meta.env.DEV) window.__world = api;
