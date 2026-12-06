@@ -156,6 +156,9 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   function syncStand(s) {
     s.obj.position.copy(s.group.position);
     s.obj.position.y -= (s.offY || 0) * s.group.scale.x;
+    // телефон, «Заявка»: форма плавно поднимается навстречу камере на нижних шагах (orderShot)
+    s.liftNow = (s.liftNow ?? 0) + ((s.lift ?? 0) - (s.liftNow ?? 0)) * 0.08;
+    s.obj.position.y += s.liftNow;
     s.obj.quaternion.copy(s.group.quaternion);
     s.obj.scale.setScalar(s.k * s.group.scale.x);
     s.cables.position.copy(s.group.position);
@@ -384,7 +387,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     const half = dist * tanV; // полвысоты кадра у стенда, м
     const cy = s.group.position.y - (s.offY || 0) * sc; // центр раскрытой формы
     const firstY = cy + h / 2 - half * 0.82; // верх стенда — под шапкой сайта
-    const lastY = Math.max(cy - h / 2 + half * 0.85, 1.2); // низ стенда — у нижнего края экрана; камера не ниже 1.2 м
+    const lastY = cy - h / 2 + half * 0.7; // низ стенда — над точками карты внизу экрана
     const n = lastY < firstY ? Math.ceil((firstY - lastY) / (half * 1.1)) : 0;
     // смотрим с её стороны, но ровно, без наклона — текст формы не искажается
     const dir = new THREE.Vector3().fromArray(base.pos).sub(new THREE.Vector3().fromArray(base.look));
@@ -393,13 +396,18 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     return { base, n, firstY, lastY, dist, dir, fov };
   }
   // k = 0 — её кадр; 1… — у формы, сверху вниз
+  const ORDER_CAM_MIN_Y = 1.4;
   function orderShot(k) {
     const pan = orderPan();
-    if (!pan || k === 0) return shotFor('order');
+    const s = standOf('order');
+    if (!pan || k === 0) { if (s) s.lift = 0; return shotFor('order'); }
     const j = Math.min(k - 1, pan.n);
-    const c = standOf('order').group.position;
+    const c = s.group.position;
     const y = pan.n ? pan.firstY - ((pan.firstY - pan.lastY) * j) / pan.n : (pan.firstY + pan.lastY) / 2;
-    const look = new THREE.Vector3(c.x, y, c.z);
+    // длинная форма уходит ниже пола: камера не опускается ниже ORDER_CAM_MIN_Y, вместо этого форма поднимается навстречу
+    const camY = Math.max(y, ORDER_CAM_MIN_Y);
+    s.lift = camY - y;
+    const look = new THREE.Vector3(c.x, camY, c.z);
     const pos = look.clone().addScaledVector(pan.dir, pan.dist);
     return { pos: pos.toArray(), look: look.toArray(), fov: pan.fov };
   }
