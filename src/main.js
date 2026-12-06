@@ -24,7 +24,7 @@ const CH_CAM = { services: [-1.1, 0, 0], cases: [0.25, 0, 0], process: [1.05, -1
 const narrow = matchMedia('(max-width: 1020px)').matches;
 
 let lang = pickLang();
-let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; // по умолчанию светлая
+let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; // по умолчанию тёмная (index.html)
 let scene = null;
 let world = null; // режим «мир»: стенды в 3D (компьютер); на телефоне — главы
 // «мир» — главный вид на компьютере (решение 05.12); ?flat=1 — прежние главы (для сравнения)
@@ -410,7 +410,7 @@ function initCursor() {
   loop();
 }
 
-// Тема: светлая по умолчанию; выбор хранится в браузере посетителя
+// Тема: тёмная по умолчанию; выбор хранится в браузере посетителя
 function applyTheme(name, save) {
   theme = name;
   if (name === 'dark') document.documentElement.dataset.theme = 'dark';

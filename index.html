@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Программист 1С: доработка УТ, КА, ERP удалённо — BSLamp</title>
   <meta name="description" content="Доработка и программирование 1С: УТ 11, КА, ERP 2.5. Интеграции с Битрикс24 и сайтами, ТСД, миграции, сопровождение. Удалённо по всей России, от 2 500 ₽/час.">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#1b1b1e">
   <link rel="canonical" href="https://bslamp.ru/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://bslamp.ru/">
@@ -22,8 +22,8 @@
   <meta property="og:site_name" content="BSLamp">
   <meta property="og:locale" content="ru_RU">
   <script>
-    // тема до отрисовки — чтобы не мигала светлая при сохранённой тёмной
-    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+    // тема до отрисовки: по умолчанию тёмная, светлая — только если посетитель сам её выбрал
+    try { if (localStorage.getItem('theme') !== 'light') document.documentElement.dataset.theme = 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     // при открытии и перезагрузке — всегда с первого экрана: браузер не возвращает прошлую прокрутку и не прыгает к #якорю
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);

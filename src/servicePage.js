@@ -54,7 +54,7 @@ export function servicePageHtml(s) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${esc(s.title)}</title>
   <meta name="description" content="${esc(s.description)}">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#1b1b1e">
   <link rel="canonical" href="${SITE}/${s.slug}/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="${BRAND}">
@@ -80,7 +80,7 @@ export function servicePageHtml(s) {
   <!-- переходы между страницами сайта: плавная смена вместо белой вспышки; соседние страницы услуг
        браузер скачивает заранее при наведении (только HTML, без запуска 3D — текущая страница не тормозит) -->
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
-  <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  <script>try { if (localStorage.getItem('theme') !== 'light') document.documentElement.dataset.theme = 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }</script>
   ${jsonLd(s, caseItem)}
   <link rel="preload" href="/fonts/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
