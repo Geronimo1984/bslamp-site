@@ -290,7 +290,70 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   // телефон: её телефонный кадр (MOBILE_SHOTS); пока его нет — считается сам от кадра для компьютера
   const devShot = (id) => import.meta.env.DEV && (window.__worldPreviewShots?.[id] || devLayout().shots?.[id]);
   const deskShot = (id) => SHOTS[id] || (standOf(id) ? autoShot(standOf(id)) : null);
-  const shotFor = (id) => devShot(id) || (mobile ? (MOBILE_SHOTS[id] ? fitToScreen(id, MOBILE_SHOTS[id]) : mobileShot(id, deskShot(id))) : deskShot(id));
+  // Телефон: камера подъезжает к стенду, чтобы его было удобно читать — стенд почти во всю ширину экрана
+  // и целиком между шапкой и точками карты. Направление взгляда — из её кадра (камера едет по линии «стенд — её камера»).
+  // «Вход» — вместе с монитором кода; «Заявка» — свой подлёт (orderShot)
+  const CLOSE_W = 0.94; // доля ширины экрана под стенд
+  const CLOSE_BOTTOM_PX = 96; // снизу — точки карты
+  function closeUp(id, sh) {
+    if (!mobile || !sh || id === 'order') return sh;
+    const parts = [standOf(id), id === 'hero' ? standOf('hero-code') : null].filter(Boolean);
+    if (!parts.length) return sh;
+    const corners = [];
+    for (const s of parts) {
+      s.group.updateMatrixWorld(true);
+      const hw = s.cfg.width / 2;
+      const hh = s.hM / 2;
+      for (const [x, y] of [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]]) corners.push(new THREE.Vector3(x, y, 0).applyMatrix4(s.group.matrixWorld));
+    }
+    const center = corners.reduce((a, c) => a.add(c), new THREE.Vector3()).divideScalar(corners.length);
+    const topPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 64;
+    const yTop = 1 - (2 * topPx) / innerHeight;
+    const yBot = -1 + (2 * CLOSE_BOTTOM_PX) / innerHeight;
+    const fov = sh.fov ?? 50;
+    const tanV = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    let pos = new THREE.Vector3().fromArray(sh.pos);
+    let look = center.clone();
+    const aim = center.clone(); // точка, вокруг которой ставим камеру; сдвигается, чтобы стенд встал по центру и по ширине
+    const v = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    for (let i = 0; i < 6; i++) {
+      // стенд — посередине свободной полосы экрана (между шапкой и точками)
+      const dist = pos.distanceTo(aim);
+      look = aim.clone();
+      look.y -= ((yTop + yBot) / 2) * tanV * dist;
+      fitCam.fov = fov;
+      fitCam.aspect = innerWidth / innerHeight;
+      fitCam.updateProjectionMatrix();
+      fitCam.position.copy(pos);
+      fitCam.lookAt(look);
+      fitCam.updateMatrixWorld();
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const c of corners) {
+        v.copy(c).project(fitCam);
+        minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+      }
+      // повёрнутый стенд в перспективе смещён вбок — двигаем камеру вместе с точкой прицела по горизонтали
+      const midX = (minX + maxX) / 2;
+      right.setFromMatrixColumn(fitCam.matrixWorld, 0).normalize();
+      const dx = midX * tanV * fitCam.aspect * dist;
+      aim.addScaledVector(right, dx);
+      pos.addScaledVector(right, dx);
+      const f = Math.min((2 * CLOSE_W) / (maxX - minX), ((yTop - yBot) * 0.96) / (maxY - minY));
+      if (!isFinite(f) || (Math.abs(f - 1) < 0.01 && Math.abs(midX) < 0.01)) break;
+      pos = aim.clone().add(pos.clone().sub(aim).divideScalar(Math.min(3, Math.max(0.5, f))));
+    }
+    return { pos: pos.toArray(), look: look.toArray(), fov };
+  }
+  const baseShot = (id) => devShot(id) || (mobile ? (MOBILE_SHOTS[id] ? fitToScreen(id, MOBILE_SHOTS[id]) : mobileShot(id, deskShot(id))) : deskShot(id));
+  // 07.12: компьютер, узкое окно — её кадр шире по углу обзора, чтобы стенд целиком влезал по ширине
+  // (раньше стенды сбоку, например «Кейсы», срезало краем). На широком экране её кадр как есть.
+  // Не в панели «Стенды» (?stands=1): там она ставит кадр как есть
+  const standsMode = import.meta.env.DEV && new URLSearchParams(location.search).has('stands');
+  const deskFit = (id, sh) => (editCam || standsMode ? sh : fitToScreen(id, sh));
+  // const shotFor = (id) => (mobile && !editCam ? closeUp(id, baseShot(id)) : baseShot(id));
+  const shotFor = (id) => (mobile ? (editCam ? baseShot(id) : closeUp(id, baseShot(id))) : deskFit(id, baseShot(id)));
 
   // каждый кадр: стенды встают по рамам и рисуются той же камерой; стенд рядом с камерой гаснет
   const tmp = new THREE.Vector3();
@@ -346,15 +409,18 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     };
     let shown = false;
     return {
-      render(cam, on, layer = FRONT_LAYER) {
+      // layers — один слой или несколько (ТСД и значок «Принято» вместе)
+      render(cam, on, layers = FRONT_LAYER) {
         if (on !== shown) { shown = on; canvas.style.display = on ? '' : 'none'; }
         if (!on) return;
-        if (layer === FRONT_LAYER && frameNo % 60 === 1) tag();
+        const list = [].concat(layers);
+        if (list.includes(FRONT_LAYER) && frameNo % 60 === 1) tag();
         const sc = scene3d.scene;
         const bg = sc.background;
         const mask = cam.layers.mask;
         sc.background = null;
-        cam.layers.set(layer);
+        cam.layers.set(list[0]);
+        list.slice(1).forEach((l) => cam.layers.enable(l));
         r.toneMappingExposure = main.toneMappingExposure;
         r.render(sc, cam);
         cam.layers.mask = mask;
@@ -383,7 +449,22 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     return { id: 'tick', group: mesh };
   })();
   let tickObj;
-  scene3d.onFrame((_, cam) => {
+  // ТСД: на компьютере в кадре «Заявка» — её место впереди стенда (TSD_ORDER_POS), в остальных кадрах — обычное.
+  // Переезжает плавно, пока камера летит. Телефон — как было (её телефонная «Заявка» ставилась под старое место)
+  let tsdMix = 0;
+  let tsdT = null;
+  function moveTsd(t) {
+    const tsd = scene3d.tsd;
+    if (!tsd) return;
+    const dt = tsdT == null ? 0 : Math.min(0.1, t - tsdT);
+    tsdT = t;
+    const target = !mobile && (editCam ? editLoc : curId) === 'order' ? 1 : 0;
+    tsdMix = editCam ? target : tsdMix + (target - tsdMix) * (1 - Math.exp(-dt * 2.5));
+    if (Math.abs(target - tsdMix) < 0.001) tsdMix = target;
+    tsd.userData.orderMix = tsdMix;
+  }
+  scene3d.onFrame((t, cam) => {
+    moveTsd(t);
     // значок всплывает от места таблички (live.js читает userData.base); табличка видна только в редакторе
     tickObj ??= scene3d.scene.getObjectByName('Значок «Принято» (сканирование)');
     const h = tickHandle.group;
@@ -397,7 +478,8 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     renderCss(cam);
     // телефон, дальний кадр «Заявки»; вблизи формы (прокрутка) не рисуем — коробка закрывала бы контакты
     const tick = tickObj;
-    if (mobile && curId === 'order' && steps[index]?.k === 0) front?.render(cam, true); // только телефон: на компьютере ТСД закрыл бы контакты
+    // 07.12: по её просьбе на компьютере ТСД в кадре «Заявки» тоже на переднем плане (поверх стенда)
+    if (curId === 'order' && (!mobile || steps[index]?.k === 0)) front?.render(cam, true, [FRONT_LAYER, TICK_LAYER]);
     else front?.render(cam, !!tick?.visible, TICK_LAYER); // значок «Принято» при сканировании — над стендом
   });
 
@@ -553,7 +635,8 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     },
     renderCss,
     // редактор: табличка значка «Принято» — поверх стендов (второй прозрачный холст)
-    renderTick: (cam) => front?.render(cam, true, TICK_LAYER),
+    // в кадре «Заявки» — вместе с ТСД и коробкой, как на сайте
+    renderTick: (cam) => front?.render(cam, true, editLoc === 'order' ? [FRONT_LAYER, TICK_LAYER] : TICK_LAYER),
     current: () => steps[index]?.id,
   };
   if (import.meta.env.DEV) window.__world = api;

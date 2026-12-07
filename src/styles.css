@@ -88,7 +88,9 @@ p { margin: 0; }
 button { font: inherit; }
 
 /* ---------- фон: 3D или градиент ---------- */
-#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+/* размер — ровно окно (как innerWidth × innerHeight, по которым считается картинка и слой стендов).
+   100vh на iPhone — высота без панели Safari: холст растягивался выше окна, и стенды съезжали с рам */
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 /* молочная вуаль слева — под текстом; справа сцена открыта */
 .scene-shade {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
@@ -363,12 +365,18 @@ body.world-m #world-css .stand-order {
 body.world-m .stand-board { padding: 24px 22px; }
 body.world-m .stand-hero .kicker { font-size: 13px; margin-bottom: 14px; }
 body.world-m .stand-hero h1 { font-size: 31px; margin-bottom: 16px; }
-body.world-m .stand-hero .lead { font-size: 15px; margin-bottom: 20px; }
+body.world-m .stand-hero .lead { font-size: 16px; margin-bottom: 20px; }
 body.world-m .stand-hero .cta { display: grid; gap: 10px; }
-body.world-m .stand-hero .cta .btn { font-size: 16px; padding: 14px 20px; }
+body.world-m .stand-hero .cta .btn { font-size: 17px; padding: 17px 20px; }
 body.world-m .stand-monitor .bsl { min-height: 300px; font-size: 13px; }
 body.world-m .stand-about { padding: 0; }
 body.world-m .stand-about .about { grid-template-columns: minmax(0, 1fr); }
+/* телефон, «О нас»: цифры в строку с подписью — стенд ниже, на экране крупнее */
+body.world-m .stand-about .stats { gap: 10px; }
+body.world-m .stand-about .stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+body.world-m .stand-about .stat strong { font-size: 34px; margin: 0; flex: none; }
+body.world-m .stand-about .stat strong::after { margin-top: 6px; }
+body.world-m .stand-about .stat span { font-size: 14px; line-height: 1.3; }
 body.world-m .stand-order { padding: 22px; }
 body.world-m .stand-order .final-title { font-size: 30px; margin: 0 0 16px; }
 body.world-m #world-css .stand-order .order-wrap { grid-template-columns: 1fr; gap: 14px; }

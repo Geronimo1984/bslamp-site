@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { loadModels } from './models.js';
-import { TSD_LAYOUT } from './layout.js';
+import { TSD_LAYOUT, TSD_ORDER_POS } from './layout.js';
 import { addBackdrop } from './backdrop.js';
 
 const YELLOW = 0xffd400;
@@ -611,6 +611,14 @@ function addTSD(scene) {
     group,
     prim,
     update(t) {
+      // место по полу: 0 — обычное (TSD_LAYOUT), 1 — кадр «Заявка» (TSD_ORDER_POS); долю ставит world.js.
+      // Двигаем только пока доля меняется — в редакторе ТСД можно таскать руками
+      const mix = group.userData.orderMix ?? 0;
+      if (mix !== group.userData.mixApplied) {
+        group.userData.mixApplied = mix;
+        group.position.x = THREE.MathUtils.lerp(TSD_LAYOUT.pos[0], TSD_ORDER_POS[0], mix);
+        group.position.z = THREE.MathUtils.lerp(TSD_LAYOUT.pos[2], TSD_ORDER_POS[2], mix);
+      }
       group.rotation.y = TSD_LAYOUT.rotY + Math.sin(t * 0.6) * 0.12;
       group.position.y = TSD_LAYOUT.pos[1] + Math.sin(t * 1.1) * 0.06;
       group.rotation.x = 0.06;
