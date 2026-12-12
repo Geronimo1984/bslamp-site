@@ -379,8 +379,21 @@ body.world-m .stand-about .stat strong::after { margin-top: 6px; }
 body.world-m .stand-about .stat span { font-size: 14px; line-height: 1.3; }
 body.world-m .stand-order { padding: 22px; }
 body.world-m .stand-order .final-title { font-size: 30px; margin: 0 0 16px; }
-body.world-m #world-css .stand-order .order-wrap { grid-template-columns: 1fr; gap: 14px; }
+body.world-m #world-css .stand-order .order-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 body.world-m #world-css .stand-order .c-list { grid-template-columns: 1fr; }
+/* 12.12: телефон, читаемость мелких подписей на стендах (13 mini) */
+body.world-m #world-css .w1c-code { font-size: 12px; }
+body.world-m #world-css .ch-meta, body.world-m #world-css .ch-rows dt, body.world-m #world-css .ch-sticker { font-size: 12.5px; }
+body.world-m #world-css .w1c-path { font-size: 13px; }
+body.world-m .stand-about .founder em { font-size: 12.5px; }
+body.world-m .stand-about .founder small { font-size: 15px; }
+body.world-m .stand-about .stat span { font-size: 15px; }
+body.world-m .stand-hero .kicker { font-size: 14px; }
+body.world-m .stand-hero .lead { font-size: 17.5px; }
+body.world-m .stand-hero .cta .btn { font-size: 18px; }
+body.world-m #world-css .stand-order .win-title-text { white-space: normal; min-width: 0; }
+body.world-m #world-css .stand-order .win-cmd { flex-wrap: wrap; overflow: visible; }
+body.world-m #world-css .stand-order .draft-note, body.world-m #world-css .stand-order .contacts small { font-size: 13px; }
 
 /* карточка-«диалог» снизу — только телефон */
 .world-sheet { display: none; }

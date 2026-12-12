@@ -46,6 +46,11 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   const layer = document.getElementById('world-css');
   const css = new CSS3DRenderer({ element: layer });
   const cssScene = new THREE.Scene();
+  // Safari (iPhone) неверно рисует CSS3D, когда мир в метрах: камера в паре десятков px от стенда, стенд в масштабе 0.004 —
+  // плашки «отъезжают» от досок. Слой HTML рисуется в мире ×100 (картинка та же, числа для браузера нормальные)
+  const CSS_K = 100;
+  cssScene.scale.setScalar(CSS_K);
+  const cssCam = new THREE.PerspectiveCamera();
   scene3d.onResize((w, h) => css.setSize(w, h));
 
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x2c2b29, roughness: 0.5, metalness: 0.5 });
@@ -296,7 +301,8 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
   const CLOSE_W = 0.94; // доля ширины экрана под стенд
   const CLOSE_BOTTOM_PX = 96; // снизу — точки карты
   function closeUp(id, sh) {
-    if (!mobile || !sh || id === 'order') return sh;
+    // 12.12: «Вход» на телефоне — её кадр как есть (ставит сама в редакторе), без подъезда
+    if (!mobile || !sh || id === 'order' || id === 'hero') return sh;
     const parts = [standOf(id), id === 'hero' ? standOf('hero-code') : null].filter(Boolean);
     if (!parts.length) return sh;
     const corners = [];
@@ -383,7 +389,15 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
       s.el.style.opacity = o.toFixed(2);
       s.el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
     }
-    css.render(cssScene, cam);
+    cssCam.fov = cam.fov;
+    cssCam.aspect = cam.aspect;
+    cssCam.near = cam.near * CSS_K;
+    cssCam.far = cam.far * CSS_K;
+    cssCam.position.copy(cam.position).multiplyScalar(CSS_K);
+    cssCam.quaternion.copy(cam.quaternion);
+    cssCam.updateProjectionMatrix();
+    cssCam.updateMatrixWorld();
+    css.render(cssScene, cssCam);
   }
   // Передний план «Заявки»: ТСД и коробка со штрихкодом стоят перед стендом, но HTML стенда (CSS3D) рисуется
   // поверх всей 3D-сцены и закрывал их. У «Заявки» они дорисовываются ещё раз — во втором прозрачном холсте над стендами
