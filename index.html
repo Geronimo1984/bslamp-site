@@ -26,6 +26,7 @@
     try { if (localStorage.getItem('theme') !== 'light') document.documentElement.dataset.theme = 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     // при открытии и перезагрузке — всегда с первого экрана: браузер не возвращает прошлую прокрутку и не прыгает к #якорю
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.__openOrder = location.hash === '#order'; // ссылка извне прямо на заявку (GitHub, соцсети)
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   </script>
   <script>
@@ -180,7 +181,7 @@
   <link rel="preload" href="/fonts/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <script type="module" crossorigin src="/assets/main-_tJ_mQeZ.js"></script>
+  <script type="module" crossorigin src="/assets/main-yn8Jo84N.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/styles-SemNEJbF.js">
   <link rel="stylesheet" crossorigin href="/assets/styles-DDpeIN26.css">
 </head>
