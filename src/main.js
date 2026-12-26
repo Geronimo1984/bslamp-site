@@ -161,9 +161,10 @@ function syncSheet(id = sheetId) {
   if (id === 'process') startConsole();
 }
 
-// «Оставить заявку» на странице продукта ведёт на /?kind=… — открываем сразу форму (обычный старт — с первого экрана)
-function openOrderFromProduct() {
-  if (!new URLSearchParams(location.search).has('kind')) return;
+// «Оставить заявку» на страницах услуг и продуктов ведёт на /?kind=…, внешние ссылки — на /#order:
+// открываем сразу форму (обычный старт — с первого экрана)
+function openOrderFromLink() {
+  if (!window.__openOrder && !new URLSearchParams(location.search).has('kind')) return;
   if (world) scene.ready.then(() => world.goTo('order')); // склад догрузился — тогда и летим
   else goToSection('order');
 }
@@ -508,14 +509,14 @@ initScene().then(async () => {
   applyTheme(theme, false);
   render();
   initCursor();
-  if (!scene) { openOrderFromProduct(); return; }
+  if (!scene) { openOrderFromLink(); return; }
   const { initLive } = await import('./live.js');
   live = initLive(scene, { lang, reduced });
   onScroll();
   // await initWorldMode(); // режим «мир» отклонён 14.11 (метка world-proto)
   // 05.12 «мир» вернули: на компьютере сайт — стенды на складе
   if (WORLD_WANTED) await initWorldMode();
-  openOrderFromProduct();
+  openOrderFromLink();
   // разработка: адрес с ?stands=1 — сразу открыть панель «Стенды» (расстановка стендов и кадров в редакторе)
   if (import.meta.env.DEV && world && new URLSearchParams(location.search).has('stands')) {
     scene.ready.then(() => fetch(`/scripts/world-panel.js?${Date.now()}`).then((r) => r.text()).then((src) => (0, eval)(src)));

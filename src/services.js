@@ -5,6 +5,7 @@
 export const SERVICES = [
   {
     slug: 'tsd-1c',
+    orderKind: 'ТСД и склад', // вид работ, выбранный в заявке (TEXT.ru.order.fields.kinds)
     station: 2,
     shot: '/img/tsd-1c.jpg',
     title: 'ТСД для 1С: внедрение Клеверенс Mobile SMARTS на складе — BSLamp',
@@ -50,6 +51,7 @@ export const SERVICES = [
   },
   {
     slug: 'dorabotka-1c',
+    orderKind: 'Доработка', // вид работ, выбранный в заявке (TEXT.ru.order.fields.kinds)
     station: 1,
     shot: '/img/dorabotka-1c.jpg',
     title: 'Доработка 1С: УТ 11, КА, ERP 2.5 — программист 1С удалённо — BSLamp',
@@ -94,6 +96,7 @@ export const SERVICES = [
   },
   {
     slug: 'integraciya-1c',
+    orderKind: 'Интеграция', // вид работ, выбранный в заявке (TEXT.ru.order.fields.kinds)
     station: 0,
     shot: '/img/integraciya-1c.jpg',
     title: 'Интеграция 1С с Битрикс24, сайтом и маркетплейсами — BSLamp',
@@ -138,6 +141,7 @@ export const SERVICES = [
   },
   {
     slug: 'perehod-ut-10-3-na-ut-11',
+    orderKind: 'Миграция / обновление', // вид работ, выбранный в заявке (TEXT.ru.order.fields.kinds)
     station: 3,
     shot: '/img/perehod-ut-10-3-na-ut-11.jpg',
     title: 'Переход с УТ 10.3 на УТ 11, КА и ERP, обновление 1С — BSLamp',
@@ -181,6 +185,7 @@ export const SERVICES = [
   },
   {
     slug: 'soprovozhdenie-1c',
+    orderKind: 'Сопровождение', // вид работ, выбранный в заявке (TEXT.ru.order.fields.kinds)
     station: 4,
     shot: '/img/soprovozhdenie-1c.jpg',
     title: 'Сопровождение 1С: поддержка и доработка базы удалённо — BSLamp',
@@ -223,6 +228,7 @@ export const SERVICES = [
   },
   {
     slug: 'avtomatizaciya-1c',
+    orderKind: 'Автоматизация', // вид работ, выбранный в заявке (TEXT.ru.order.fields.kinds)
     station: 5,
     shot: '/img/avtomatizaciya-1c.jpg',
     title: 'Автоматизация процессов в 1С: автозаказ, рабочие места, аналитика — BSLamp',
