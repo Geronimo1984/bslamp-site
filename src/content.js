@@ -41,7 +41,7 @@ export const TEXT = {
       title: 'Программист 1С: доработка УТ, КА, ERP удалённо — BSLamp',
       description: 'Доработка и программирование 1С: УТ 11, КА, ERP 2.5. Интеграции с Битрикс24 и сайтами, ТСД, миграции, сопровождение. Удалённо по всей России, от 2 500 ₽/час.',
     },
-    nav: { services: 'Услуги', cases: 'Кейсы', process: 'Как работаем', about: 'О нас', order: 'Заявка', open: 'Открыть' },
+    nav: { services: 'Услуги и готовые решения', cases: 'Кейсы', process: 'Как работаем', about: 'О нас', order: 'Заявка', open: 'Открыть' },
     hero: {
       kicker: 'BSLamp · светлая идея для вашей 1С',
       title: ['Дорабатываем 1С,', 'чтобы бизнес', 'работал сам'],
@@ -57,8 +57,9 @@ export const TEXT = {
     },
     services: {
       kicker: 'Что мы делаем',
-      title: 'Услуги',
-      heading: 'Услуги по доработке 1С', // заголовок раздела для поиска; в окне главы — короткое «Услуги»
+      title: 'Услуги и готовые решения',
+      tabs: ['Услуги', 'Готовые решения'], // раздел делится на два блока
+      heading: 'Услуги по доработке 1С и готовые решения', // заголовок раздела для поиска; в окне главы — title
       rate: `от ${RATE_FROM.toLocaleString('ru-RU')} ₽/час`,
       rateNote: 'Точную оценку даём после короткого созвона по задаче.',
       main: [
@@ -78,6 +79,8 @@ export const TEXT = {
         'Если Ошибка.Найдена() Тогда\n\tИсправить(Ошибка); // в тот же день\n\tОбновитьБазу();\nКонецЕсли;',
         'Потребность = Продажи - Остаток + СтраховойЗапас;\nЕсли Потребность > 0 Тогда\n\tСоздатьЗаказПоставщику(Потребность);\nКонецЕсли;',
       ],
+      // готовое решение: второй блок раздела; подробная страница — src/products.js
+      product: { label: 'Готовое решение', title: 'TableAmp', text: 'Любой файл поставщика — в нужные колонки 1С. Прайсы, номенклатура и отчёты из Excel, CSV, PDF, XML и JSON: формат настраивается один раз в мастере, без программирования.', page: '/tableamp/', more: 'Подробнее о TableAmp' },
       alsoTitle: 'Также делаем',
       also: [
         { title: 'Разработка с ИИ', text: 'Используем ИИ-инструменты в работе — задачи закрываются быстрее, а значит дешевле для вас.' },
@@ -159,7 +162,7 @@ export const TEXT = {
         config: 'Конфигурация',
         configs: ['УТ 11', 'КА 2', 'ERP 2.5', 'Розница', 'Другая / не знаю'],
         kind: 'Вид работ',
-        kinds: ['Доработка', 'Интеграция', 'ТСД и склад', 'Миграция / обновление', 'Сопровождение', 'Автоматизация', 'Другое'],
+        kinds: ['Доработка', 'Интеграция', 'ТСД и склад', 'Миграция / обновление', 'Сопровождение', 'Автоматизация', 'TableAmp', 'Другое'],
         task: 'Описание задачи',
         taskPh: 'Что нужно сделать и зачем',
         contact: 'Контакт для связи',
@@ -191,7 +194,7 @@ export const TEXT = {
       title: 'BSLamp — 1C development',
       description: '1C:Enterprise development: Trade Management, ERP, integrations, warehouse scanners, migrations and support. Remote.',
     },
-    nav: { services: 'Services', cases: 'Cases', process: 'Process', about: 'About us', order: 'Request', open: 'Open' },
+    nav: { services: 'Services & solutions', cases: 'Cases', process: 'Process', about: 'About us', order: 'Request', open: 'Open' },
     hero: {
       kicker: 'BSLamp · a bright idea for your 1C',
       title: ['We tune 1C', 'so your business', 'runs itself'],
@@ -207,7 +210,8 @@ export const TEXT = {
     },
     services: {
       kicker: 'What we do',
-      title: 'Services',
+      title: 'Services & ready-made solutions',
+      tabs: ['Services', 'Ready-made solutions'],
       rate: `from ${RATE_FROM.toLocaleString('ru-RU')} ₽/hour`,
       rateNote: 'We give an exact estimate after a short call about the task.',
       main: [
@@ -226,6 +230,7 @@ export const TEXT = {
         'If Error.Found() Then\n\tFix(Error); // same day\n\tUpdateDatabase();\nEndIf;',
         'Demand = Sales - Stock + SafetyStock;\nIf Demand > 0 Then\n\tCreatePurchaseOrder(Demand);\nEndIf;',
       ],
+      product: { label: 'Ready-made solution', title: 'TableAmp', text: 'Any supplier file into the 1C columns you need. Price lists, catalogues and reports from Excel, CSV, PDF, XML and JSON: set the format up once in a wizard, no programming.', page: '/tableamp/', more: 'More about TableAmp' },
       alsoTitle: 'We also do',
       also: [
         { title: 'AI-assisted development', text: 'We use AI tools in our work — tasks close faster, so they cost you less.' },
@@ -304,7 +309,7 @@ export const TEXT = {
         config: 'Configuration',
         configs: ['Trade 11', 'KA 2', 'ERP 2.5', 'Retail', 'Other / not sure'],
         kind: 'Type of work',
-        kinds: ['Customisation', 'Integration', 'Scanners & warehouse', 'Migration / update', 'Support', 'Automation', 'Other'],
+        kinds: ['Customisation', 'Integration', 'Scanners & warehouse', 'Migration / update', 'Support', 'Automation', 'TableAmp', 'Other'],
         task: 'Task description',
         taskPh: 'What needs to be done and why',
         contact: 'Contact',

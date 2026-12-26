@@ -43,6 +43,10 @@ export function initOrder(root, t, lang) {
   const draft = readDraft();
   if (draft) fields.forEach((f) => { if (draft[f] && form.elements[f]) form.elements[f].value = draft[f]; });
 
+  // пришли со страницы продукта (/?kind=TableAmp) — вид работ уже выбран
+  const kind = new URLSearchParams(location.search).get('kind');
+  if (kind && [...form.elements.kind.options].some((o) => o.value === kind)) form.elements.kind.value = kind;
+
   const collect = () => Object.fromEntries(fields.map((f) => [f, form.elements[f].value.trim()]));
 
   function showMessages(list) {

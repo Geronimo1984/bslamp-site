@@ -278,7 +278,7 @@ body.world .scene-shade { display: none; }
 #world-css { position: fixed; inset: 0; z-index: 3; pointer-events: none; clip-path: inset(var(--top-h, 0px) 0 0 0); } /* стенд вблизи не залезает на шапку */
 #world-css .stand { pointer-events: auto; transition: opacity 0.25s; }
 /* Safari на телефоне рисует 3D-стенды поверх всего, не глядя на z-index: открыто меню — стенды прячем */
-html.menu-open #world-css, html.menu-open #world-front { visibility: hidden; }
+html.menu-open #world-css, html.menu-open #world-front, html.menu-open #world-map, html.menu-open #world-hint { visibility: hidden; }
 /* передний план «Заявки» (ТСД, коробка) — над стендами, под шапкой */
 #world-front { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; clip-path: inset(var(--top-h, 0px) 0 0 0); }
 
@@ -1133,6 +1133,20 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-vis
 .ch-more { display: inline-flex; margin-top: 14px; font-weight: 600; font-size: 15px; color: var(--taxi-ink); text-decoration: none; padding: 7px 12px; border-radius: var(--r-s); background: var(--yellow-soft); border: 1px solid #e6c84a; }
 .ch-more:hover { background: var(--yellow); }
 
+/* раздел «Услуги и готовые решения»: вкладки двух блоков в окне */
+.ch-tabs { display: flex; gap: 6px; padding: 10px 16px 0; border-bottom: 1px solid var(--taxi-line); }
+.ch-tab { padding: 8px 12px; border: 0; border-bottom: 3px solid transparent; background: none; font: 600 14px var(--f-body); color: #7a756b; cursor: pointer; }
+.ch-tab:hover, .ch-tab.on { color: var(--taxi-ink); }
+.ch-tab.on { border-bottom-color: var(--yellow); }
+body:not(.world) .ch-tab { pointer-events: none; }
+.in-solutions .ch-rate, .in-solutions .w1c-path { visibility: hidden; }
+.svc-others .svc-others-next { margin-top: 26px; }
+/* снимки экрана на странице продукта */
+.svc-shots figure { margin: 0 0 22px; }
+.svc-shots a { display: block; }
+.svc-shots img { display: block; width: 100%; height: auto; border-radius: var(--r-m); border: 1px solid var(--line); }
+.svc-shots figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.svc-shots-note { margin: 0; color: var(--dim); font-size: 14px; }
 .svc-others ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .svc-others a { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-m); background: var(--solid); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
 .svc-others a:hover { border-color: var(--yellow); }

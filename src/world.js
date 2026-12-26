@@ -614,6 +614,7 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     if (!WORLD_IDS.includes(id)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    window.__setMenu?.(false); // клик до меню уже не дойдёт — закрываем его здесь, чтобы перелёт был виден
     goTo(id);
   }, true);
   // телефон: свайп вверх — дальше, вниз — назад (в карточке с формой — обычная прокрутка карточки)
@@ -626,6 +627,11 @@ export function initWorld(scene3d, { t, lang, chapters, typeBsl, reduced, mobile
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
     if (Math.abs(dy) > 40) step(Math.sign(dy));
+  });
+  // вкладки «Услуги / Готовые решения» в окне раздела — к первому шагу блока
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest?.('.ch-tab');
+    if (tab) go(steps.findIndex((s) => s.id === 'services' && s.k === Number(tab.dataset.stepGo)));
   });
   document.addEventListener('click', (e) => {
     const d = e.target.closest?.('.wm-dot');

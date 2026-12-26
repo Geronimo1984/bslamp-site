@@ -5,13 +5,24 @@ import { esc, legalLine } from './markup.js';
 import { bslHtml } from './bsl.js';
 import { TEXT, CONTACTS, RATE_FROM, BRAND, LEGAL } from './content.js';
 import { SERVICES } from './services.js';
+import { PRODUCTS } from './products.js';
 
 const SITE = 'https://bslamp.ru';
 
 function jsonLd(s, caseItem) {
   const url = `${SITE}/${s.slug}/`;
   return [
-    {
+    s.product ? {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: s.crumb,
+      description: s.description,
+      url,
+      image: `${SITE}${s.og}`,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: '1С:Предприятие 8.3, Windows',
+      publisher: { '@type': 'ProfessionalService', name: BRAND, url: `${SITE}/` },
+    } : {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: s.crumb,
@@ -32,7 +43,7 @@ function jsonLd(s, caseItem) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Главная', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Услуги', item: `${SITE}/#services` },
+        { '@type': 'ListItem', position: 2, name: 'Услуги и готовые решения', item: `${SITE}/#services` },
         { '@type': 'ListItem', position: 3, name: s.crumb, item: url },
       ],
     },
@@ -46,7 +57,10 @@ export function servicePageHtml(s) {
   const caseItem = t.cases.items.find((c) => c.title === s.caseRef);
   const L = t.cases.labels;
   // перелинковка: остальные услуги — внизу страницы (людям удобно, поисковикам понятна структура сайта)
+  const links = (list) => `<ul>${list.map((o) => `<li><a href="/${o.slug}/">${esc(o.crumb)}<span aria-hidden="true">→</span></a></li>`).join('')}</ul>`;
   const others = SERVICES.filter((o) => o.slug !== s.slug);
+  const solutions = PRODUCTS.filter((o) => o.slug !== s.slug);
+  const orderHref = s.orderKind ? `/?kind=${encodeURIComponent(s.orderKind)}` : '/#order'; // в заявке сразу выбран вид работ
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -62,7 +76,7 @@ export function servicePageHtml(s) {
   <meta property="og:url" content="${SITE}/${s.slug}/">
   <meta property="og:title" content="${esc(s.h1)}">
   <meta property="og:description" content="${esc(s.description)}">
-  <meta property="og:image" content="${SITE}${s.shot}">
+  <meta property="og:image" content="${SITE}${s.og ?? s.shot}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -97,20 +111,20 @@ export function servicePageHtml(s) {
     <nav class="nav">
       <a href="/#services">${t.nav.services}</a><a href="/#cases">${t.nav.cases}</a><a href="/#process">${t.nav.process}</a><a href="/#about">${t.nav.about}</a>
     </nav>
-    <div class="top-actions"><a class="btn btn-y btn-sm" href="/#order">${t.nav.order}</a></div>
+    <div class="top-actions"><a class="btn btn-y btn-sm" href="${orderHref}">${t.nav.order}</a></div>
   </header>
 
   <main>
     <section class="svc-hero">
-      <nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a><span>›</span><a href="/#services">Услуги</a><span>›</span><span aria-current="page">${esc(s.crumb)}</span></nav>
+      <nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a><span>›</span><a href="/#services">Услуги и готовые решения</a><span>›</span><span aria-current="page">${esc(s.crumb)}</span></nav>
       <p class="kicker">${esc(s.kicker)}</p>
       <h1>${esc(s.h1)}</h1>
       <p class="lead">${esc(s.lead)}</p>
       <div class="cta">
-        <a class="btn btn-y" href="/#order">${t.hero.cta}</a>
-        <a class="btn btn-ghost" href="${caseItem ? '#svc-case' : '/#cases'}">${t.hero.cta2}</a>
+        <a class="btn btn-y" href="${orderHref}">${t.hero.cta}</a>
+        <a class="btn btn-ghost" href="${s.shots ? '#svc-shots' : caseItem ? '#svc-case' : '/#cases'}">${s.shots ? 'Как выглядит' : t.hero.cta2}</a>
       </div>
-      <p class="svc-rate"><b>${esc(t.services.rate)}</b> · удалённо по всей России</p>
+      <p class="svc-rate"><b>${esc(s.rate ?? t.services.rate)}</b> · ${esc(s.rateNote ?? 'удалённо по всей России')}</p>
     </section>
 
     <div class="svc-body">
@@ -120,6 +134,13 @@ export function servicePageHtml(s) {
         ${sec.list ? `<ul class="svc-points">${sec.list.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ul>` : ''}
         ${sec.steps ? `<ol class="svc-steps">${sec.steps.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>` : ''}
       </section>`).join('')}
+
+      ${s.shots ? `
+      <section class="svc-card svc-shots" id="svc-shots">
+        <h2>Как выглядит</h2>
+        ${s.shots.map((p) => `<figure><a href="${p.src}.webp" target="_blank" rel="noopener" title="Открыть крупно"><img src="${p.src}.webp" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" loading="lazy" decoding="async"></a><figcaption>${esc(p.text)}</figcaption></figure>`).join('')}
+        <p class="svc-shots-note">Данные на снимках тестовые. Нажмите на снимок, чтобы открыть крупно.</p>
+      </section>` : ''}
 
       ${caseItem ? `
       <section class="svc-card svc-case" id="svc-case">
@@ -152,13 +173,14 @@ export function servicePageHtml(s) {
         <h2>${esc(s.finalTitle ?? t.order.title)}</h2>
         ${s.finalText ? `<p>${esc(s.finalText)}</p>` : ''}
         <div class="cta">
-          <a class="btn btn-y" href="/#order">${t.hero.cta}</a>
+          <a class="btn btn-y" href="${orderHref}">${t.hero.cta}</a>
           <a class="btn btn-ghost" href="https://t.me/${CONTACTS.telegram}" target="_blank" rel="noopener">Telegram @${CONTACTS.telegram}</a>
         </div>
       </section>
-      <nav class="svc-card svc-others" aria-label="Другие услуги">
-        <h2>Другие услуги</h2>
-        <ul>${others.map((o) => `<li><a href="/${o.slug}/">${esc(o.crumb)}<span aria-hidden="true">→</span></a></li>`).join('')}</ul>
+      <nav class="svc-card svc-others" aria-label="${s.product ? 'Услуги' : 'Другие услуги'}">
+        <h2>${s.product ? 'Услуги' : 'Другие услуги'}</h2>
+        ${links(others)}
+        ${solutions.length ? `<h2 class="svc-others-next">Готовые решения</h2>${links(solutions)}` : ''}
       </nav>
     </div>
   </main>

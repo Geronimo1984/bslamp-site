@@ -16,7 +16,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // Общая глава: id секции, подпись, заголовок окна, «путь» (Справочник · 03 из 06), шаги (HTML), подвал окна.
 // dollyStep — метров наезда на шаг, dollySteps — сколько шагов камера едет (дальше стоит), onStep(k) — отклик склада.
-function makeChapter({ id, kicker, title, path, of, steps, total = steps.length, foot = '', dollyStep = 0, dollySteps = steps.length, onStep }) {
+function makeChapter({ id, kicker, title, path, of, steps, tabs = '', total = steps.length, foot = '', dollyStep = 0, dollySteps = steps.length, onStep }) {
   const sec = document.getElementById(id);
   sec.classList.add('chapter-on');
   sec.style.setProperty('--ch-steps', steps.length);
@@ -30,6 +30,7 @@ function makeChapter({ id, kicker, title, path, of, steps, total = steps.length,
             <em class="w1c-path"><span class="ch-pos">01</span> ${esc(of)} ${pad(total)}</em>
             <span class="w1c-ctl" aria-hidden="true"><i></i><i></i><i></i></span>
           </header>
+          ${tabs}
           <div class="ch-steps">${steps.map((html, k) => `<div class="ch-step" data-step="${k}">${html}</div>`).join('')}</div>
           <footer class="w1c-status">
             ${foot}
@@ -83,7 +84,7 @@ function makeChapter({ id, kicker, title, path, of, steps, total = steps.length,
 // ---------- Услуги: 6 услуг + «также делаем», камера едет вдоль стеллажа к табличкам 01–06 ----------
 function servicesChapter(t, live) {
   const s = t.services;
-  const ru = t.nav.services === 'Услуги';
+  const ru = t.nav.cases === 'Кейсы';
   const n = s.main.length;
   const steps = s.main.map((m, k) => `
     <p class="ch-num"><b>${pad(k + 1)}</b><span>/ ${pad(n)}</span></p>
@@ -95,14 +96,30 @@ function servicesChapter(t, live) {
     <p class="ch-num"><b>+</b></p>
     <h3 class="ch-title">${esc(s.alsoTitle)}</h3>
     <ul class="ch-list">${s.also.map((a) => `<li><b>${esc(a.title)}</b><span>${esc(a.text)}</span></li>`).join('')}</ul>`);
+  // второй блок раздела — готовые решения
+  const solution = steps.length;
+  steps.push(`
+    <p class="ch-num"><b>01</b><em class="ch-sticker">${esc(s.product.label)}</em></p>
+    <h3 class="ch-title">${esc(s.product.title)}</h3>
+    <p class="ch-text">${esc(s.product.text)}</p>
+    <a class="ch-more" href="${s.product.page}">${esc(s.product.more)} →</a>`);
+  // вкладки над шагами: видно, в каком блоке находимся; нажатие — переход к блоку (world.js)
+  const tabs = `<div class="ch-tabs">${s.tabs.map((name, i) => `<button type="button" class="ch-tab" data-step-go="${i ? solution : 0}">${esc(name)}</button>`).join('')}</div>`;
   return makeChapter({
-    id: 'services', kicker: s.kicker, title: s.title, path: ru ? 'Справочник' : 'Catalog', of: ru ? 'из' : 'of',
+    id: 'services', tabs, kicker: s.kicker, title: s.title, path: ru ? 'Справочник' : 'Catalog', of: ru ? 'из' : 'of',
     steps, total: n,
     foot: `<span class="ch-rate"><strong>${esc(s.rate)}</strong><span class="ch-rate-note"> · ${esc(s.rateNote)}</span></span>`,
     // компьютер: шаг табличек (табличка всё время в 4 м впереди); телефон: камера едет медленнее и держится дальше —
     // в узком кадре одновременно видны стеллаж, текущая табличка и ТСД в конце прохода
     dollyStep: matchMedia('(max-width: 1020px)').matches ? 1.15 : 1.8, dollySteps: n,
-    onStep: (k) => live()?.focusSlot(k),
+    onStep: (k) => {
+      live()?.focusSlot(k);
+      const win = document.querySelector('.ch-tabs')?.closest('.w1c');
+      if (!win) return;
+      const inSolutions = k >= solution;
+      win.classList.toggle('in-solutions', inSolutions); // почасовая ставка и «N из 06» — про услуги, у решений скрыты
+      win.querySelectorAll('.ch-tab').forEach((b, i) => b.classList.toggle('on', (i === 1) === inSolutions));
+    },
   });
 }
 
@@ -131,7 +148,7 @@ function casesChapter(t, live) {
 // ---------- Этапы: по этапу на шаг, табло у дока считает отгрузку 1/6 → 6/6 ----------
 function processChapter(t, live) {
   const p = t.process;
-  const ru = t.nav.services === 'Услуги';
+  const ru = t.nav.cases === 'Кейсы';
   const n = p.steps.length;
   const query = p.query.map(([k, v]) => `${k} ${v}`).join('\n');
   const steps = p.steps.map((st, k) => `

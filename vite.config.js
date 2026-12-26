@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { SERVICES } from './src/services.js';
+import { PRODUCTS } from './src/products.js';
 
 // base — корень домена bslamp.ru (GitHub Pages со своим доменом)
 // Несколько страниц: главная + страницы услуг (<slug>/index.html пишет pages.mjs)
@@ -13,7 +14,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        ...Object.fromEntries(SERVICES.map((s) => [s.slug, resolve(__dirname, `${s.slug}/index.html`)])),
+        ...Object.fromEntries([...SERVICES, ...PRODUCTS].map((s) => [s.slug, resolve(__dirname, `${s.slug}/index.html`)])),
       },
     },
   },

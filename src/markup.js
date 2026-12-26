@@ -4,6 +4,7 @@ import { contactLinks } from './order.js';
 
 export const NAV = ['services', 'cases', 'process', 'about'];
 
+
 // Кто исполнитель: ФИО, ИНН, город — в подвале всех страниц и у формы заявки (149-ФЗ ст. 10)
 export function legalLine(lang) {
   const l = lang === 'ru' ? LEGAL : { ...LEGAL, ...LEGAL.en };
@@ -127,6 +128,7 @@ export function appMarkup(t, lang, { number, today }) {
         <div><p class="kicker">${t.services.kicker}</p><h2>${t.services.heading ?? t.services.title}</h2></div>
         <div class="rate"><strong>${t.services.rate}</strong><span>${t.services.rateNote}</span></div>
       </div>
+      <h3 class="also-title">${t.services.tabs[0]}</h3>
       <ol class="svc-list">
         ${t.services.main.map((s, i) => `
           <li class="svc reveal" tabindex="0">
@@ -141,6 +143,10 @@ export function appMarkup(t, lang, { number, today }) {
         <div class="also-grid">
           ${t.services.also.map((s) => `<div class="also"><h4>${s.title}</h4><p>${s.text}</p></div>`).join('')}
         </div>
+      </div>
+      <div class="also-block reveal">
+        <h3 class="also-title">${t.services.tabs[1]}</h3>
+        <div class="also"><h4>${t.services.product.title}</h4><p>${t.services.product.text} <a class="svc-link" href="${t.services.product.page}">${t.services.product.more} →</a></p></div>
       </div>
     </section>
 
