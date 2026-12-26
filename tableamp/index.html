@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TableAmp — загрузка прайсов и таблиц поставщиков в 1С — BSLamp</title>
+  <meta name="description" content="TableAmp читает прайсы, номенклатуру и отчёты поставщиков в любом формате: Excel, CSV, PDF, XML, JSON — и отдаёт в 1С таблицу с нужными колонками. Настройка в мастере, без программирования.">
+  <meta name="theme-color" content="#1b1b1e">
+  <link rel="canonical" href="https://bslamp.ru/tableamp/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BSLamp">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="https://bslamp.ru/tableamp/">
+  <meta property="og:title" content="TableAmp: любой файл поставщика — в нужные колонки 1С">
+  <meta property="og:description" content="TableAmp читает прайсы, номенклатуру и отчёты поставщиков в любом формате: Excel, CSV, PDF, XML, JSON — и отдаёт в 1С таблицу с нужными колонками. Настройка в мастере, без программирования.">
+  <meta property="og:image" content="https://bslamp.ru/img/tableamp-read.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>
+    // кадр склада под тему: днём — дневной, в тёмной теме — вечерний (золотой час); качаем сразу, первым
+    (function () {
+      var dark = document.documentElement.dataset.theme === 'dark';
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high');
+      l.href = '/img/soprovozhdenie-1c' + (dark ? '-dark' : '') + '.webp';
+      document.head.appendChild(l);
+    })();
+  </script>
+  <!-- переходы между страницами сайта: плавная смена вместо белой вспышки; соседние страницы услуг
+       браузер скачивает заранее при наведении (только HTML, без запуска 3D — текущая страница не тормозит) -->
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*/"},"eagerness":"moderate"}]}</script>
+  <script>try { if (localStorage.getItem('theme') !== 'light') document.documentElement.dataset.theme = 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TableAmp","description":"TableAmp читает прайсы, номенклатуру и отчёты поставщиков в любом формате: Excel, CSV, PDF, XML, JSON — и отдаёт в 1С таблицу с нужными колонками. Настройка в мастере, без программирования.","url":"https://bslamp.ru/tableamp/","image":"https://bslamp.ru/img/tableamp-read.jpg","applicationCategory":"BusinessApplication","operatingSystem":"1С:Предприятие 8.3, Windows","publisher":{"@type":"ProfessionalService","name":"BSLamp","url":"https://bslamp.ru/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Нужен ли сервер?","acceptedAnswer":{"@type":"Answer","text":"Не всегда. Распространённые форматы читаются прямо в 1С. TableAmp Сервер нужен для остальных форматов и тяжёлых файлов: он ставится обычным установщиком на компьютер с Windows и работает как служба."}},{"@type":"Question","name":"Обязательно ли использовать ИИ?","acceptedAnswer":{"@type":"Answer","text":"Нет. ИИ по умолчанию выключен, колонки подбирают правила и самопроверка. Включить его может только администратор сервера, со своим ключом модели."}},{"@type":"Question","name":"Куда попадают наши данные?","acceptedAnswer":{"@type":"Answer","text":"Сервер стоит у вас. Исходный файл удаляется сразу после чтения, результат — не позже чем через час. Непрочитанные файлы сохраняются для разбора, только если это включил администратор. В режиме с ИИ названия колонок и образцы строк уходят поставщику модели."}},{"@type":"Question","name":"Конфигурация снимется с поддержки?","acceptedAnswer":{"@type":"Answer","text":"Нет. TableAmp — расширение, типовая конфигурация остаётся на поддержке."}},{"@type":"Question","name":"Что если поставщик поменял формат файла?","acceptedAnswer":{"@type":"Answer","text":"Поправить профиль в мастере на новом образце. Переписывать обработку не нужно."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://bslamp.ru/"},{"@type":"ListItem","position":2,"name":"Услуги и готовые решения","item":"https://bslamp.ru/#services"},{"@type":"ListItem","position":3,"name":"TableAmp","item":"https://bslamp.ru/tableamp/"}]}</script>
+  <link rel="preload" href="/fonts/unbounded-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script type="module" crossorigin src="/assets/styles-SemNEJbF.js"></script>
+  <script type="module" crossorigin src="/assets/service-main-DH3mF59l.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/styles-DDpeIN26.css">
+</head>
+<body class="svc-page fx3d" data-station="4">
+  <img class="svc-shot" alt="" aria-hidden="true" decoding="sync" fetchpriority="high">
+  <script>document.querySelector('.svc-shot').src = '/img/soprovozhdenie-1c' + (document.documentElement.dataset.theme === 'dark' ? '-dark' : '') + '.webp';</script>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="svc-shade" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="BSLamp — на главную"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5a8 8 0 0 0-4.8 14.4c.8.6 1.3 1.5 1.3 2.5V23h7v-1.1c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 5z" fill="#ffd400"/><g fill="#1f1d19"><rect x="12.5" y="10" width="1.2" height="8"/><rect x="14.6" y="10" width=".7" height="8"/><rect x="16.2" y="10" width="1.8" height="8"/><rect x="18.6" y="10" width=".7" height="8"/></g><rect x="12.5" y="24.5" width="7" height="2.5" rx="1" fill="#e5332a"/></svg><span class="brand-name">BSL<b>amp</b></span><span class="brand-tag">разработка 1С</span></a>
+    <nav class="nav">
+      <a href="/#services">Услуги и готовые решения</a><a href="/#cases">Кейсы</a><a href="/#process">Как работаем</a><a href="/#about">О нас</a>
+    </nav>
+    <div class="top-actions"><a class="btn btn-y btn-sm" href="/?kind=TableAmp">Заявка</a></div>
+  </header>
+
+  <main>
+    <section class="svc-hero">
+      <nav class="crumbs" aria-label="Навигация"><a href="/">Главная</a><span>›</span><a href="/#services">Услуги и готовые решения</a><span>›</span><span aria-current="page">TableAmp</span></nav>
+      <p class="kicker">Готовое решение для 1С</p>
+      <h1>TableAmp: любой файл поставщика — в нужные колонки 1С</h1>
+      <p class="lead">Читает прайс, номенклатуру или отчёт в том виде, в каком его прислали, и отдаёт в 1С таблицу с вашими колонками. Формат настраивается один раз в мастере, без программирования.</p>
+      <div class="cta">
+        <a class="btn btn-y" href="/?kind=TableAmp">Оставить заявку</a>
+        <a class="btn btn-ghost" href="#svc-shots">Как выглядит</a>
+      </div>
+      <p class="svc-rate"><b>Сейчас в пилоте</b> · демонстрация на вашем файле — по заявке</p>
+    </section>
+
+    <div class="svc-body">
+      
+      <section class="svc-card">
+        <h2>Что умеет</h2>
+        <ul class="svc-points"><li><h3>Читает разные форматы</h3><p>xlsx, xlsm, xlsb, xls, ods, csv, txt, json, xml, yml, таблицы из docx и текстовых pdf. Кодировка и разделитель CSV определяются сами.</p></li><li><h3>Сам подбирает колонки</h3><p>Мастер берёт файл-образец, находит в нём нужные колонки, показывает предпросмотр и даёт поправить. Дальше такие файлы читаются по сохранённому профилю.</p></li><li><h3>Находит ошибки, а не прячет их</h3><p>Значение, которое не удалось прочитать, попадает в список ошибок: строка, колонка, значение и причина. Оно не превращается молча в ноль.</p></li><li><h3>Сопоставляет со справочником</h3><p>Поиск по артикулу, штрихкоду и другим полям, в том числе без учёта пробелов, дефисов и регистра.</p></li><li><h3>Справляется с большими файлами</h3><p>Чтение порциями и в фоне, с процентом выполнения.</p></li><li><h3>Встраивается в ваши обработки</h3><p>Программный вызов и готовый код для выбранного профиля.</p></li></ul>
+        
+      </section>
+      <section class="svc-card">
+        <h2>Как это работает</h2>
+        
+        <ol class="svc-steps"><li><h3>Собираете шаблон</h3><p>Какие колонки нужны: по реквизитам справочника или документа либо вручную.</p></li><li><h3>Настраиваете профиль</h3><p>Мастер разбирает файл-образец и запоминает, где в нём лежат нужные данные. Один раз на каждый формат.</p></li><li><h3>Загружаете файлы</h3><p>Прайс превращается в таблицу с нужными типами, шапкой, итогами и списком ошибок.</p></li></ol>
+      </section>
+      <section class="svc-card">
+        <h2>Три режима чтения</h2>
+        <ul class="svc-points"><li><h3>Штатно</h3><p>Файл читается в самой 1С, без интернета и сервера. Подходит для распространённых форматов.</p></li><li><h3>Сервис</h3><p>Файл читает TableAmp Сервер, без ИИ. Нужен для форматов, которые 1С сама не читает, и для тяжёлых файлов.</p></li><li><h3>Сервис с ИИ</h3><p>Подобрать колонки в незнакомом или запутанном формате помогает модель ИИ. По умолчанию выключен.</p></li></ul>
+        
+      </section>
+
+      
+      <section class="svc-card svc-shots" id="svc-shots">
+        <h2>Как выглядит</h2>
+        <figure><a href="/img/tableamp-read.webp" target="_blank" rel="noopener" title="Открыть крупно"><img src="/img/tableamp-read.webp" width="1600" height="831" alt="Окно TableAmp в 1С: файл прочитан, значения с ошибками подсвечены" loading="lazy" decoding="async"></a><figcaption>Чтение файла в 1С. Пустые и непрочитанные значения подсвечены и собраны на вкладке «Ошибки».</figcaption></figure><figure><a href="/img/tableamp-code.webp" target="_blank" rel="noopener" title="Открыть крупно"><img src="/img/tableamp-code.webp" width="1200" height="480" alt="Готовый код 1С для вызова выбранного профиля TableAmp" loading="lazy" decoding="async"></a><figcaption>Готовый код для разработчика: вызов выбранного профиля из своей обработки.</figcaption></figure><figure><a href="/img/tableamp-server.webp" target="_blank" rel="noopener" title="Открыть крупно"><img src="/img/tableamp-server.webp" width="1600" height="1066" alt="Окно TableAmp Сервер на Windows: состояние службы" loading="lazy" decoding="async"></a><figcaption>TableAmp Сервер на Windows: состояние службы в одном окне.</figcaption></figure>
+        <p class="svc-shots-note">Данные на снимках тестовые. Нажмите на снимок, чтобы открыть крупно.</p>
+      </section>
+
+      
+
+      <section class="svc-card">
+        <h2>Сколько стоит</h2>
+        <p class="svc-price">Продукт сейчас в пилоте, условия обсуждаем по заявке. Пришлите пример файла поставщика — покажем, как TableAmp его прочитает.</p>
+      </section>
+
+      <section class="svc-card svc-faq">
+        <h2>Частые вопросы</h2>
+        <details><summary>Нужен ли сервер?</summary><p>Не всегда. Распространённые форматы читаются прямо в 1С. TableAmp Сервер нужен для остальных форматов и тяжёлых файлов: он ставится обычным установщиком на компьютер с Windows и работает как служба.</p></details><details><summary>Обязательно ли использовать ИИ?</summary><p>Нет. ИИ по умолчанию выключен, колонки подбирают правила и самопроверка. Включить его может только администратор сервера, со своим ключом модели.</p></details><details><summary>Куда попадают наши данные?</summary><p>Сервер стоит у вас. Исходный файл удаляется сразу после чтения, результат — не позже чем через час. Непрочитанные файлы сохраняются для разбора, только если это включил администратор. В режиме с ИИ названия колонок и образцы строк уходят поставщику модели.</p></details><details><summary>Конфигурация снимется с поддержки?</summary><p>Нет. TableAmp — расширение, типовая конфигурация остаётся на поддержке.</p></details><details><summary>Что если поставщик поменял формат файла?</summary><p>Поправить профиль в мастере на новом образце. Переписывать обработку не нужно.</p></details>
+      </section>
+
+      <section class="svc-final">
+        <h2>Проверим на вашем файле?</h2>
+        <p>Расскажите, какие файлы приходят от поставщиков и на какой 1С работаете, — покажем TableAmp в работе.</p>
+        <div class="cta">
+          <a class="btn btn-y" href="/?kind=TableAmp">Оставить заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/geronimo_1984" target="_blank" rel="noopener">Telegram @geronimo_1984</a>
+        </div>
+      </section>
+      <nav class="svc-card svc-others" aria-label="Услуги">
+        <h2>Услуги</h2>
+        <ul><li><a href="/tsd-1c/">ТСД и склад<span aria-hidden="true">→</span></a></li><li><a href="/dorabotka-1c/">Доработка УТ / КА / ERP<span aria-hidden="true">→</span></a></li><li><a href="/integraciya-1c/">Интеграции<span aria-hidden="true">→</span></a></li><li><a href="/perehod-ut-10-3-na-ut-11/">Миграции и обновления<span aria-hidden="true">→</span></a></li><li><a href="/soprovozhdenie-1c/">Сопровождение<span aria-hidden="true">→</span></a></li><li><a href="/avtomatizaciya-1c/">Автоматизация процессов<span aria-hidden="true">→</span></a></li></ul>
+        
+      </nav>
+    </div>
+  </main>
+
+  <footer class="foot svc-foot">
+    <span>© 2026 BSLamp · Исполнитель — Ражабова Нигина, ИНН 246531366887, г. Красноярск, Красноярский край · <a href="/privacy/">Политика конфиденциальности</a> · <a href="/">На главную</a></span>
+    <a href="tel:+79950793764">+7 (995) 079-37-64</a>
+  </footer>
+</body>
+</html>
